@@ -33,6 +33,7 @@ import dev.otherworld.shoppinglist.data.prefs.Density
 import dev.otherworld.shoppinglist.domain.sort.BoughtSort
 import dev.otherworld.shoppinglist.domain.sort.OpenSort
 import dev.otherworld.shoppinglist.ui.theme.AppSwitch
+import dev.otherworld.shoppinglist.fork.ui.ForkDisplayOptions // fork
 
 /** What the Display sheet shows: the phone's own choices for how every list looks. */
 internal data class DisplayChoices(
@@ -95,6 +96,7 @@ internal fun DisplaySheet(
             SheetSwitch(stringResource(R.string.settings_show_item_images), checked = choices.showImages, onChange = onShowImages)
             SheetHint(stringResource(R.string.settings_item_images_hint))
             if (choices.imagesServerTooOld) SheetHint(stringResource(R.string.settings_item_images_old_server))
+            ForkDisplayOptions() // fork
 
             SheetCaption(stringResource(R.string.menu_sort_items))
             Column(Modifier.selectableGroup()) {

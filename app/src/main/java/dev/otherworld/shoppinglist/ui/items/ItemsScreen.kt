@@ -122,6 +122,12 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.util.Locale
+import dev.otherworld.shoppinglist.fork.ForkCheckUndoHost // fork
+import dev.otherworld.shoppinglist.fork.ui.ForkAddCard // fork
+import dev.otherworld.shoppinglist.fork.ui.ForkItemRow // fork
+import dev.otherworld.shoppinglist.fork.ui.ForkListHeader // fork
+import dev.otherworld.shoppinglist.fork.ui.ForkSectionHeaderHook // fork
+import dev.otherworld.shoppinglist.fork.ui.forkHidesChecked // fork
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -271,18 +277,7 @@ fun ItemsScreen(
             .padding(horizontal = 16.dp),
       ) {
         // Title header
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp)) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-            }
-            Text(
-                state.title,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(start = 4.dp),
-            )
+        ForkListHeader(title = state.title, openCount = state.items.count { !it.checked }, onBack = onBack, underCard = state.canWrite) { // fork
             Box {
                 IconButton(onClick = { overflow = true }) {
                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.cd_more))
@@ -332,7 +327,7 @@ fun ItemsScreen(
         // The list "card"
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = Color.Transparent, // fork: tiles on the page instead of one card
             modifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp).imePadding(),
         ) {
             Column(Modifier.fillMaxSize()) {
@@ -438,6 +433,7 @@ fun ItemsScreen(
         }
       }
       SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+      ForkCheckUndoHost(Modifier.align(Alignment.BottomCenter)) // fork
     }
 
     editTarget?.let { item ->
@@ -643,6 +639,7 @@ private fun ReorderAreasSheet(
 
 @Composable
 private fun RowDivider() {
+    return // fork: tiles and cards need no dividers
     Box(Modifier.fillMaxWidth().size(1.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)))
 }
 
@@ -675,7 +672,7 @@ internal fun PinnedSectionHeader(
                 collapsed = header.collapsed,
                 onToggle = { onToggleArea(header.area?.id) },
             )
-        is Row.CheckedHeaderRow ->
+        is Row.CheckedHeaderRow -> if (forkHidesChecked()) Unit else // fork: no pinned "show done" button
             SectionHeader(
                 name = stringResource(R.string.section_checked),
                 color = null,
@@ -699,6 +696,7 @@ internal fun SectionHeader(
     collapseLabel: Int = R.string.a11y_collapse_area,
     expandLabel: Int = R.string.a11y_expand_area,
 ) {
+    ForkSectionHeaderHook(name, color, count, collapsed, onToggle, collapseLabel, expandLabel); return // fork
     Row(
         Modifier
             .fillMaxWidth()
@@ -764,6 +762,7 @@ internal fun ItemRow(
     onPhotoClick: () -> Unit = {},
     byline: Byline? = null,
 ) {
+    ForkItemRow(item, area, showAreaName, enabled, onToggle, onClick, compact, handleModifier, photoUrl, onPhotoClick, byline); return // fork
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -884,6 +883,7 @@ private fun AreaTag(area: ShopAreaModel?, showName: Boolean) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddItemRow(text: String, onTextChange: (String) -> Unit, onAdd: (String) -> Unit) {
+    ForkAddCard(text, onTextChange, onAdd); return // fork
     val canAdd = text.isNotBlank()
     val submit = {
         if (canAdd) {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_add_placeholder">Was fehlt noch? z. B. 2 Milch</string>
+    <string name="fork_list_color">Listenfarbe</string>
+    <string name="fork_list_color_auto">Automatisch</string>
+    <plurals name="fork_open_count">
+        <item quantity="one">%d offen</item>
+        <item quantity="other">%d offen</item>
+    </plurals>
+    <plurals name="fork_bought_times">
+        <item quantity="one">%d× gekauft</item>
+        <item quantity="other">%d× gekauft</item>
+    </plurals>
+    <plurals name="fork_checked_show">
+        <item quantity="one">%d erledigt – anzeigen</item>
+        <item quantity="other">%d erledigt – anzeigen</item>
+    </plurals>
+    <string name="fork_checked_hide">Erledigte ausblenden</string>
+    <string name="fork_item_done">%s erledigt</string>
+    <string name="fork_hide_checked">Erledigte ausblenden</string>
+    <string name="fork_hide_checked_hint">Abgehakte Einträge verschwinden aus der Liste; ein Knopf unten zeigt sie wieder an.</string>
+</resources>

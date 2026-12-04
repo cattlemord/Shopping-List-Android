@@ -50,6 +50,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import dev.otherworld.shoppinglist.fork.ForkPrefs // fork
 
 /** Photos on this list's items: whether they show, whether this user can change them, and where they are. */
 data class PhotoUiState(
@@ -118,6 +119,7 @@ class ItemsViewModel @Inject constructor(
     private val photoRepository: PhotoRepository,
     private val listSettings: ListSettingsRepository,
     private val pending: PendingChanges,
+    private val forkPrefs: ForkPrefs, // fork
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -140,7 +142,7 @@ class ItemsViewModel @Inject constructor(
         displayPrefs.density,
         displayPrefs.openSort,
         displayPrefs.boughtSort,
-        displayPrefs.collapsedAreas(listId),
+        forkPrefs.collapsedAreas(displayPrefs, listId), // fork: ticked items hidden by default
         guests.observeShareForList(listId),
         listSettings.showOwnName,
         listSettings.ownUserId,

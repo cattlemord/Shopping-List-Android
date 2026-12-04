@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork-only text, kept out of strings.xml so Crowdin syncs from upstream never touch it. -->
+<resources>
+    <string name="fork_add_placeholder">What else? e.g. 2 milk</string>
+    <string name="fork_list_color">List colour</string>
+    <string name="fork_list_color_auto">Automatic</string>
+    <plurals name="fork_open_count">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
+    </plurals>
+    <plurals name="fork_bought_times">
+        <item quantity="one">bought %d×</item>
+        <item quantity="other">bought %d×</item>
+    </plurals>
+    <plurals name="fork_checked_show">
+        <item quantity="one">%d done – show</item>
+        <item quantity="other">%d done – show</item>
+    </plurals>
+    <string name="fork_checked_hide">Hide done</string>
+    <string name="fork_item_done">%s done</string>
+    <string name="fork_hide_checked">Hide ticked items</string>
+    <string name="fork_hide_checked_hint">Ticked items leave the list; a button at the bottom shows them again.</string>
+</resources>

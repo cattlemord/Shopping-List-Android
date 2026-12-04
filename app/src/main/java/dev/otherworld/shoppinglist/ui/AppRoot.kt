@@ -89,6 +89,7 @@ import dev.otherworld.shoppinglist.ui.sync.showsBanner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import dev.otherworld.shoppinglist.fork.theme.ForkListTheme // fork
 
 object Routes {
     const val LOGIN = "login"
@@ -325,12 +326,14 @@ fun AppRoot(
         ) { backStackEntry ->
             val listId = backStackEntry.arguments?.getLong("listId") ?: 0L
             val title = backStackEntry.arguments?.getString("title").orEmpty()
+            ForkListTheme(listId) { // fork: the list's own colour
             ItemsScreen(
                 onBack = { navController.popBackStack() },
                 onManageAreas = { navController.navigate("areas/$listId?title=$title") },
                 onEnterPassword = { link -> navController.navigate("join?url=${Uri.encode(link)}") },
                 onLeft = { navController.popBackStack() },
             )
+            } // fork
         }
 
         composable(
