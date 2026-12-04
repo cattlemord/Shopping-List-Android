@@ -70,6 +70,28 @@ base64 -w0 ~/einkaufsliste-fdroid.p12 | gh secret set FDROID_KEYSTORE_BASE64 --r
 gh secret set FDROID_KEYSTORE_PASSWORD --repo cattlemord/shopping-list-android
 ```
 
+**Unter Windows (PowerShell)**, nach `winget install --id Microsoft.OpenJDK.17 -e`,
+`winget install --id GitHub.cli -e`, neuem PowerShell-Fenster und `gh auth login`:
+
+```
+keytool -genkeypair -storetype PKCS12 -keystore "$HOME\einkaufsliste-apk.p12" -alias mein -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Einkaufsliste Familie"
+```
+```
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\einkaufsliste-apk.p12")) | gh secret set APK_KEYSTORE_BASE64 --repo cattlemord/Shopping-List-Android
+```
+```
+gh secret set APK_KEYSTORE_PASSWORD --repo cattlemord/Shopping-List-Android
+```
+```
+keytool -genkeypair -storetype PKCS12 -keystore "$HOME\einkaufsliste-fdroid.p12" -alias repokey -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Einkaufsliste Familie F-Droid"
+```
+```
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\einkaufsliste-fdroid.p12")) | gh secret set FDROID_KEYSTORE_BASE64 --repo cattlemord/Shopping-List-Android
+```
+```
+gh secret set FDROID_KEYSTORE_PASSWORD --repo cattlemord/Shopping-List-Android
+```
+
 Auf dem Mac heißt der zweite Befehl jeweils `base64 -i ~/einkaufsliste-apk.p12 | gh secret set …`
 (ohne `-w0`).
 
