@@ -1,13 +1,13 @@
-# Fork: checks every push to "mein" (and pull requests into it): unit tests plus a debug build.
+# Fork: checks every push to "dev" (and pull requests into it): unit tests plus a debug build.
 # The debug APK is kept for a week as a download on the run's page.
 
 name: Fork CI
 
 on:
   push:
-    branches: [mein]
+    branches: [dev]
   pull_request:
-    branches: [mein]
+    branches: [dev]
   workflow_dispatch:
 
 concurrency:

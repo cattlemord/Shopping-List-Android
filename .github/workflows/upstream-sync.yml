@@ -1,4 +1,4 @@
-# Fork: every night, take the original's "dev", merge it into "mein", and when anything is new
+# Fork: every night, take the original's "dev", merge it into our "dev", and when anything is new
 # build a signed APK, publish it as a GitHub release (Obtainium) and in the family's own
 # F-Droid repository on GitHub Pages (gh-pages branch, /repo).
 #
@@ -32,7 +32,8 @@ permissions:
 env:
   UPSTREAM_URL: https://github.com/otherworld-dev/Shopping-List-Android.git
   UPSTREAM_BRANCH: dev
-  FORK_BRANCH: mein
+  FORK_BRANCH: dev
+  MIRROR_BRANCH: upstream-dev
   APP_ID: dev.otherworld.shoppinglist.mein
   REPO_URL: https://cattlemord.github.io/shopping-list-android/repo
 
@@ -58,13 +59,13 @@ jobs:
           git fetch --no-tags upstream "$UPSTREAM_BRANCH"
 
       - name: Mirror the original's dev
-        # dev stays an exact copy of the original; only a fast-forward is pushed.
+        # upstream-dev is an exact copy of the original's dev, for comparing; nothing else writes it.
         run: |
-          if ! git push origin "refs/remotes/upstream/$UPSTREAM_BRANCH:refs/heads/$UPSTREAM_BRANCH"; then
-            echo "::warning::dev could not be fast-forwarded to the original's dev (changed by hand, or workflow files without SYNC_TOKEN)."
+          if ! git push --force origin "refs/remotes/upstream/$UPSTREAM_BRANCH:refs/heads/$MIRROR_BRANCH"; then
+            echo "::warning::$MIRROR_BRANCH could not be updated (workflow files changed upstream without SYNC_TOKEN?)."
           fi
 
-      - name: Merge into mein
+      - name: Merge into our branch
         id: merge
         run: |
           before=$(git rev-parse HEAD)
@@ -203,7 +204,7 @@ jobs:
         run: |
           prev=$(git describe --tags --abbrev=0 --match '*-mein.*' 2>/dev/null || true)
           {
-            echo "Automatischer Build aus \`mein\` ($(git rev-parse --short HEAD)), Originalversion ${VERSION_NAME%-mein.*}."
+            echo "Automatischer Build aus \`dev\` ($(git rev-parse --short HEAD)), Originalversion ${VERSION_NAME%-mein.*}."
             echo
             if [ -n "$prev" ]; then
               echo "Änderungen seit $prev:"

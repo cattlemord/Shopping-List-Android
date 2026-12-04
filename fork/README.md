@@ -7,8 +7,8 @@ mit eigenem Aussehen und zwei Zusatzfunktionen. Lizenz wie das Original: AGPL-3.
 
 | Zweig | Inhalt |
 |---|---|
-| `dev` | genaue Kopie von `dev` des Originals, wird nachts vorgespult |
-| `mein` | unsere Änderungen; Standardzweig, aus ihm werden die APKs gebaut |
+| `dev` | unsere Änderungen plus nachts das Original; Standardzweig, aus ihm werden die APKs gebaut |
+| `upstream-dev` | genaue Kopie von `dev` des Originals, nur zum Vergleichen |
 | `gh-pages` | das F-Droid-Verzeichnis, nur von der Action geschrieben |
 
 ## Wo unsere Änderungen liegen
@@ -31,7 +31,7 @@ für das Original aufbereiten.
 
 ## Nächtlicher Ablauf (`upstream-sync.yml`)
 
-1. holt `dev` des Originals, spult unseren `dev` vor und führt ihn in `mein` zusammen
+1. holt `dev` des Originals, legt eine Kopie in `upstream-dev` ab und führt es in unseren `dev` zusammen
 2. bei einem Konflikt: Abbruch und ein Issue mit dem Label `upstream-konflikt`
 3. hat sich seit dem letzten Release nichts geändert: Ende
 4. sonst Tests, Release-Build, Signatur mit unserem Schlüssel
