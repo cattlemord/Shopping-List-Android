@@ -181,6 +181,10 @@ jobs:
             exit 1
           fi
           printf '%s' "$APK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/apk.p12"
+          if ! keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/apk.p12" -storepass:env APK_KEYSTORE_PASSWORD -alias mein > /dev/null 2>&1; then
+            echo "::error::APK_KEYSTORE_PASSWORD does not open APK_KEYSTORE_BASE64, or it has no key 'mein'. Set the password again."
+            exit 1
+          fi
           {
             echo "storeFile=$RUNNER_TEMP/apk.p12"
             echo "storePassword=$APK_KEYSTORE_PASSWORD"
@@ -300,6 +304,10 @@ jobs:
             exit 1
           fi
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/fdroid.p12"
+          if ! keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/fdroid.p12" -storepass:env FDROID_KEYSTORE_PASSWORD -alias repokey > /dev/null 2>&1; then
+            echo "::error::FDROID_KEYSTORE_PASSWORD does not open FDROID_KEYSTORE_BASE64, or it has no key 'repokey'. Set the password again."
+            exit 1
+          fi
           # Written fresh each run, outside what gets published; the password stays in the environment.
           cat > config.yml <<EOF
           repo_url: $REPO_URL
