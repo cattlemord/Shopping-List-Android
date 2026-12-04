@@ -337,8 +337,14 @@ jobs:
             echo "::error::fdroid moved the APK to the archive (signature not accepted)."
             exit 1
           fi
-          fingerprint=$(keytool -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/fdroid.p12" -storepass:env FDROID_KEYSTORE_PASSWORD -alias repokey \
-            | sed -n 's/^ *SHA256: *//p' | tr -d ':' | tr 'A-F' 'a-f')
+          # The repository's fingerprint: SHA-256 of the signing certificate (DER), as F-Droid shows it.
+          fingerprint=$(keytool -exportcert -alias repokey -storetype PKCS12 -keystore "$RUNNER_TEMP/fdroid.p12" -storepass:env FDROID_KEYSTORE_PASSWORD \
+            | sha256sum | cut -d' ' -f1)
+          if ! echo "$fingerprint" | grep -qE '^[0-9a-f]{64}$'; then
+            echo "::error::Could not work out the repository fingerprint."
+            exit 1
+          fi
+          echo "::notice::Repository fingerprint: $fingerprint"
           add_url="$REPO_URL?fingerprint=$fingerprint"
           qrencode -t SVG -o repo-qr.svg "$add_url"
           sed -e "s#@@ADD_URL@@#fdroidrepos://${REPO_URL#https://}?fingerprint=$fingerprint#" \
