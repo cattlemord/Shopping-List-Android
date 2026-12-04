@@ -36,7 +36,7 @@ class SuggestViewModel @Inject constructor(
         history.observe(),
     ) { typed, listItems, areas, purchases ->
         val key = smartInput.searchKey(typed)
-        if (key.isEmpty()) return@combine emptyList()
+        if (key.isEmpty()) return@combine emptyList<Suggestion>()
         val open = listItems.filterNot { it.checked }.map { PurchaseHistory.keyOf(it.name) }.toSet()
         Suggestions.forQuery(
             query = key,

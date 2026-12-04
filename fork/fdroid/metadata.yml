@@ -1,0 +1,23 @@
+# F-Droid metadata for the fork's own repository (not the official F-Droid).
+# The nightly workflow copies this to metadata/dev.otherworld.shoppinglist.mein.yml.
+Categories:
+  - Money
+License: AGPL-3.0-or-later
+AuthorName: otherworld-dev (Original), Fork von cattlemord
+SourceCode: https://github.com/cattlemord/shopping-list-android/tree/mein
+IssueTracker: https://github.com/cattlemord/shopping-list-android/issues
+Changelog: https://github.com/cattlemord/shopping-list-android/releases
+
+Name: Einkaufsliste (Familie)
+Summary: Nextcloud-Einkaufsliste mit Vorschlägen beim Tippen
+Description: |-
+  Fork der App „Shopping List for Nextcloud“ (otherworld-dev/Shopping-List-Android)
+  mit freundlicherem Aussehen und zwei Zusatzfunktionen:
+
+  * Vorschläge beim Tippen aus dem eigenen Kaufverlauf und den Stichwörtern der Abteilungen
+  * Abgehakte Einträge ganz ausblenden, mit Rückgängig nach dem Abhaken
+
+  Läuft neben der Originalversion aus Play oder F-Droid. Updates der Originalentwickler
+  werden jede Nacht automatisch übernommen.
+
+  Quellcode (AGPL-3.0-or-later): https://github.com/cattlemord/shopping-list-android

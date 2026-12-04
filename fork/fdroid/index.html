@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Einkaufsliste (Familie)</title>
+<style>
+  :root { --bg: #f4f5f7; --card: #fff; --text: #1b1d22; --muted: #5f6570; --accent: #0b7285; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121418; --card: #1e2127; --text: #f1f2f4; --muted: #9aa0aa; --accent: #3fa3b4; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; }
+  .card { background: var(--card); border-radius: 20px; padding: 20px; margin-top: 16px; }
+  .qr { display: block; width: 100%; max-width: 280px; margin: 8px auto; background: #fff; border-radius: 12px; padding: 8px; box-sizing: border-box; }
+  a.button { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; border-radius: 14px; padding: 12px; margin-top: 12px; }
+  code { word-break: break-all; font-size: 13px; color: var(--muted); }
+  ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Einkaufsliste (Familie)</h1>
+  <p>Eigenes F-Droid-Verzeichnis für den Fork der Nextcloud-Einkaufsliste.</p>
+  <div class="card">
+    <ol>
+      <li>F-Droid oder Droid-ify installieren.</li>
+      <li>Code scannen oder auf dem Handy auf „Verzeichnis hinzufügen“ tippen.</li>
+      <li>Im Verzeichnis „Einkaufsliste (Familie)“ installieren. Updates kommen von selbst.</li>
+    </ol>
+    <img class="qr" src="repo-qr.svg" alt="QR-Code zum Hinzufügen des Verzeichnisses">
+    <a class="button" href="@@ADD_URL@@">Verzeichnis hinzufügen</a>
+  </div>
+  <div class="card">
+    <p>Adresse: <code>@@REPO_URL@@</code></p>
+    <p>Fingerabdruck (SHA-256): <code>@@FINGERPRINT@@</code></p>
+    <p>Quellcode: <a href="https://github.com/cattlemord/shopping-list-android">github.com/cattlemord/shopping-list-android</a> (AGPL-3.0-or-later)</p>
+  </div>
+</main>
+</body>
+</html>

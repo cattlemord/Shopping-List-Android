@@ -1,0 +1,315 @@
+# Fork: every night, take the original's "dev", merge it into "mein", and when anything is new
+# build a signed APK, publish it as a GitHub release (Obtainium) and in the family's own
+# F-Droid repository on GitHub Pages (gh-pages branch, /repo).
+#
+# A merge conflict stops the run and opens an issue (one at a time) instead of guessing.
+# Run it by hand to build now; tick "release" to publish even when nothing changed.
+#
+# Secrets (made by the owner, never in the repository):
+#   APK_KEYSTORE_BASE64, APK_KEYSTORE_PASSWORD        signs the APK (alias "mein")
+#   FDROID_KEYSTORE_BASE64, FDROID_KEYSTORE_PASSWORD  signs the F-Droid index (alias "repokey")
+#   SYNC_TOKEN (optional)                             a token allowed to push workflow files, for
+#                                                     upstream commits that change .github/workflows
+
+name: Upstream sync and release
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # 02:17 UTC, nightly
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release even if nothing changed since the last one
+        type: boolean
+        default: false
+
+concurrency: upstream-sync
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  UPSTREAM_URL: https://github.com/otherworld-dev/Shopping-List-Android.git
+  UPSTREAM_BRANCH: dev
+  FORK_BRANCH: mein
+  APP_ID: dev.otherworld.shoppinglist.mein
+  REPO_URL: https://cattlemord.github.io/shopping-list-android/repo
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+      sha: ${{ steps.decide.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.FORK_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fetch the original
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch --no-tags upstream "$UPSTREAM_BRANCH"
+
+      - name: Mirror the original's dev
+        # dev stays an exact copy of the original; only a fast-forward is pushed.
+        run: |
+          if ! git push origin "refs/remotes/upstream/$UPSTREAM_BRANCH:refs/heads/$UPSTREAM_BRANCH"; then
+            echo "::warning::dev could not be fast-forwarded to the original's dev (changed by hand, or workflow files without SYNC_TOKEN)."
+          fi
+
+      - name: Merge into mein
+        id: merge
+        run: |
+          before=$(git rev-parse HEAD)
+          if git merge --no-edit "upstream/$UPSTREAM_BRANCH" -m "Merge upstream $UPSTREAM_BRANCH into $FORK_BRANCH"; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > "$RUNNER_TEMP/conflicts.txt"
+            git merge --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then
+            git push origin "HEAD:$FORK_BRANCH" || {
+              echo "::error::Push of the merge failed. If upstream changed files under .github/workflows, add a SYNC_TOKEN secret."
+              exit 1
+            }
+          fi
+
+      - name: Open an issue about the conflict
+        if: steps.merge.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          upstream_sha=$(git rev-parse --short "upstream/$UPSTREAM_BRANCH")
+          gh label create upstream-konflikt --color B60205 --description "Nächtlicher Abgleich mit dem Original ist hängen geblieben" --force
+          open=$(gh issue list --label upstream-konflikt --state open --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            {
+              echo "Der nächtliche Abgleich konnte \`$UPSTREAM_BRANCH\` des Originals (Stand \`$upstream_sha\`) nicht automatisch in \`$FORK_BRANCH\` übernehmen."
+              echo
+              echo "Betroffene Dateien:"
+              sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/conflicts.txt"
+              echo
+              echo "Bis der Konflikt gelöst ist, gibt es keine neuen Versionen. Lösen, z. B. lokal:"
+              echo
+              echo '```'
+              echo "git fetch $UPSTREAM_URL $UPSTREAM_BRANCH && git merge FETCH_HEAD"
+              echo '```'
+              echo
+              echo "Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "Upstream-Konflikt beim nächtlichen Abgleich" --label upstream-konflikt --body-file "$RUNNER_TEMP/issue.md"
+          else
+            echo "An issue about the conflict is already open."
+          fi
+          exit 1
+
+      - name: Close a solved conflict issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label upstream-konflikt --state open --json number --jq '.[].number' 2>/dev/null); do
+            gh issue close "$n" --comment "Abgleich läuft wieder ($(git rev-parse --short HEAD))."
+          done
+
+      - name: Anything new since the last release?
+        id: decide
+        env:
+          FORCE: ${{ inputs.release || false }}
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git fetch --tags --quiet origin
+          if [ "$FORCE" = "true" ] || [ -z "$(git tag --points-at HEAD --list '*-mein.*')" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Already released: $(git tag --points-at HEAD --list '*-mein.*')"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+
+      - name: Version for this build
+        # Only in this build, never committed: the original's version plus a rising build number,
+        # so Android, Obtainium and F-Droid all see every build as newer than the last.
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          fork_code=$(( code * 100000 + GITHUB_RUN_NUMBER ))
+          fork_name="$name-mein.$GITHUB_RUN_NUMBER"
+          sed -i "s/^\( *versionCode = \)[0-9]*/\1$fork_code/; s/^\( *versionName = \)\".*\"/\1\"$fork_name\"/" app/build.gradle.kts
+          echo "VERSION_NAME=$fork_name" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$fork_code" >> "$GITHUB_ENV"
+          echo "Building $fork_name ($fork_code)"
+
+      - name: Restore the APK signing key
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$APK_KEYSTORE_BASE64" ] || [ -z "$APK_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets APK_KEYSTORE_BASE64 and APK_KEYSTORE_PASSWORD are missing."
+            exit 1
+          fi
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/apk.p12"
+          {
+            echo "storeFile=$RUNNER_TEMP/apk.p12"
+            echo "storePassword=$APK_KEYSTORE_PASSWORD"
+            echo "keyAlias=mein"
+            echo "keyPassword=$APK_KEYSTORE_PASSWORD"
+          } > keystore.properties
+
+      - name: Test and build
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
+
+      - name: Check the signature
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          mkdir -p out
+          cp "$apk" "out/einkaufsliste-$VERSION_NAME.apk"
+
+      - name: Remove the APK signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/apk.p12" keystore.properties
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match '*-mein.*' 2>/dev/null || true)
+          {
+            echo "Automatischer Build aus \`mein\` ($(git rev-parse --short HEAD)), Originalversion ${VERSION_NAME%-mein.*}."
+            echo
+            if [ -n "$prev" ]; then
+              echo "Änderungen seit $prev:"
+              git log --no-merges --format='- %s' "$prev..HEAD" | head -40
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION_NAME" "out/einkaufsliste-$VERSION_NAME.apk" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Einkaufsliste (Familie) $VERSION_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Keep the APK for the F-Droid job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: apk
+          path: out/*.apk
+          retention-days: 3
+
+  fdroid:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src
+          persist-credentials: false
+
+      - name: Check out the published repository
+        run: |
+          git init -q site
+          cd site
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if git fetch -q --depth 1 origin gh-pages; then
+            git checkout -q -b gh-pages FETCH_HEAD
+          else
+            git checkout -q --orphan gh-pages
+          fi
+          mkdir -p repo metadata
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: apk
+          path: site/repo
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fdroidserver qrencode
+
+      - name: Update the F-Droid index
+        working-directory: site
+        env:
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$FDROID_KEYSTORE_BASE64" ] || [ -z "$FDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets FDROID_KEYSTORE_BASE64 and FDROID_KEYSTORE_PASSWORD are missing."
+            exit 1
+          fi
+          printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/fdroid.p12"
+          # Written fresh each run, outside what gets published; the password stays in the environment.
+          cat > config.yml <<EOF
+          repo_url: $REPO_URL
+          repo_name: Einkaufsliste (Familie)
+          repo_description: >-
+            Eigenes Verzeichnis für den Fork der Nextcloud-Einkaufsliste.
+            Quellcode: https://github.com/cattlemord/shopping-list-android
+          archive_older: 0
+          repo_keyalias: repokey
+          keystore: $RUNNER_TEMP/fdroid.p12
+          keystorepass: {env: FDROID_KEYSTORE_PASSWORD}
+          keypass: {env: FDROID_KEYSTORE_PASSWORD}
+          sdk_path: $ANDROID_HOME
+          EOF
+          chmod 600 config.yml
+          cp ../src/fork/fdroid/metadata.yml "metadata/$APP_ID.yml"
+          # Keep the newest three APKs, so going back one or two versions stays possible.
+          ls -1t repo/*.apk | tail -n +4 | xargs -r rm -f
+          fdroid update --pretty --delete-unknown
+          fingerprint=$(keytool -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/fdroid.p12" -storepass:env FDROID_KEYSTORE_PASSWORD -alias repokey \
+            | sed -n 's/^ *SHA256: *//p' | tr -d ':' | tr 'A-F' 'a-f')
+          add_url="$REPO_URL?fingerprint=$fingerprint"
+          qrencode -t SVG -o repo-qr.svg "$add_url"
+          sed -e "s#@@ADD_URL@@#fdroidrepos://${REPO_URL#https://}?fingerprint=$fingerprint#" \
+              -e "s#@@REPO_URL@@#$REPO_URL#" \
+              -e "s#@@FINGERPRINT@@#$fingerprint#" \
+              ../src/fork/fdroid/index.html > index.html
+          cp ../src/fork/fdroid/robots.txt robots.txt
+          touch .nojekyll
+          rm -f config.yml "$RUNNER_TEMP/fdroid.p12"
+          printf '%s\n' config.yml '*.p12' '*.jks' tmp/ > .gitignore
+
+      - name: Publish to gh-pages
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Always one fresh commit: old APKs would otherwise pile up in the branch's history.
+          git checkout -q --orphan publish
+          git add -A
+          git commit -q -m "F-Droid: $(ls -1t repo/*.apk | head -1 | xargs basename)"
+          git push -q --force "https://x-access-token:$GH_TOKEN@${GITHUB_SERVER_URL#https://}/$GITHUB_REPOSITORY.git" HEAD:gh-pages
+
+      - name: Remove the F-Droid key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/fdroid.p12" site/config.yml
