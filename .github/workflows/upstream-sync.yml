@@ -22,6 +22,10 @@ on:
         description: Release even if nothing changed since the last one
         type: boolean
         default: false
+      fdroid_only:
+        description: Only rebuild the F-Droid repository from the latest release
+        type: boolean
+        default: false
 
 concurrency: upstream-sync
 
@@ -137,7 +141,7 @@ jobs:
 
   release:
     needs: sync
-    if: needs.sync.outputs.release == 'true'
+    if: needs.sync.outputs.release == 'true' && !inputs.fdroid_only
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -244,7 +248,9 @@ jobs:
           retention-days: 3
 
   fdroid:
-    needs: release
+    needs: [sync, release]
+    # After a new release, or on its own from the latest release.
+    if: always() && (needs.release.result == 'success' || (inputs.fdroid_only && needs.sync.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -265,15 +271,22 @@ jobs:
           fi
           mkdir -p repo metadata
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: apk
-          path: site/repo
+      - name: Fetch the latest release's APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir site/repo --clobber
+          ls -l site/repo/*.apk
 
       - name: Install fdroidserver
+        # From PyPI, pinned: Ubuntu's older package doesn't find apksigner for APKs signed
+        # with the v2/v3 scheme only (minSdk 26 builds carry no v1 signature).
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q fdroidserver qrencode
+          sudo apt-get install -y -q qrencode
+          python3 -m venv "$RUNNER_TEMP/fdroid-venv"
+          "$RUNNER_TEMP/fdroid-venv/bin/pip" install -q fdroidserver==2.4.6
+          echo "$RUNNER_TEMP/fdroid-venv/bin" >> "$GITHUB_PATH"
 
       - name: Update the F-Droid index
         working-directory: site
@@ -281,6 +294,7 @@ jobs:
           FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
           FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
         run: |
+          trap 'echo "::error::Failed at line $LINENO: $BASH_COMMAND"' ERR
           if [ -z "$FDROID_KEYSTORE_BASE64" ] || [ -z "$FDROID_KEYSTORE_PASSWORD" ]; then
             echo "::error::Secrets FDROID_KEYSTORE_BASE64 and FDROID_KEYSTORE_PASSWORD are missing."
             exit 1
@@ -299,12 +313,22 @@ jobs:
           keystorepass: {env: FDROID_KEYSTORE_PASSWORD}
           keypass: {env: FDROID_KEYSTORE_PASSWORD}
           sdk_path: $ANDROID_HOME
+          apksigner: $(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           EOF
           chmod 600 config.yml
           cp ../src/fork/fdroid/metadata.yml "metadata/$APP_ID.yml"
           # Keep the newest three APKs, so going back one or two versions stays possible.
           ls -1t repo/*.apk | tail -n +4 | xargs -r rm -f
-          fdroid update --pretty --delete-unknown
+          if ! fdroid update --pretty --delete-unknown > "$RUNNER_TEMP/fdroid.log" 2>&1; then
+            cat "$RUNNER_TEMP/fdroid.log"
+            grep -E 'ERROR|CRITICAL|Error|error:' "$RUNNER_TEMP/fdroid.log" | tail -10 | sed 's/^/::error::/'
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/fdroid.log"
+          if [ -n "$(ls archive/*.apk 2>/dev/null)" ]; then
+            echo "::error::fdroid moved the APK to the archive (signature not accepted)."
+            exit 1
+          fi
           fingerprint=$(keytool -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/fdroid.p12" -storepass:env FDROID_KEYSTORE_PASSWORD -alias repokey \
             | sed -n 's/^ *SHA256: *//p' | tr -d ':' | tr 'A-F' 'a-f')
           add_url="$REPO_URL?fingerprint=$fingerprint"
@@ -325,6 +349,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          trap 'echo "::error::Failed at line $LINENO: $BASH_COMMAND"' ERR
           # Always one fresh commit: old APKs would otherwise pile up in the branch's history.
           git checkout -q --orphan publish
           git add -A
