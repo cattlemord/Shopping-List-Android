@@ -185,12 +185,29 @@ jobs:
           } > keystore.properties
 
       - name: Test and build
-        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
+        run: |
+          set -o pipefail
+          if ! ./gradlew :app:testDebugUnitTest :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+            # Shown as annotations on the run, so the reason is readable without the full log.
+            grep -E '^e: |What went wrong|^> |Keystore|keystore|password|FAILED' "$RUNNER_TEMP/gradle.log" \
+              | grep -v -i 'storePassword=' | head -20 | sed 's/^/::error::/'
+            exit 1
+          fi
 
       - name: Check the signature
         run: |
+          ls -1 app/build/outputs/apk/release/
           apk=app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          if [ ! -f "$apk" ]; then
+            echo "::error::No signed app-release.apk was built: $(ls app/build/outputs/apk/release/ | tr '\n' ' ')"
+            exit 1
+          fi
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          if ! "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"; then
+            echo "::error::apksigner could not verify the APK."
+            exit 1
+          fi
+          grep -E "Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/certs.txt" | sed 's/^/::notice::/'
           mkdir -p out
           cp "$apk" "out/einkaufsliste-$VERSION_NAME.apk"
 
@@ -214,7 +231,10 @@ jobs:
           gh release create "$VERSION_NAME" "out/einkaufsliste-$VERSION_NAME.apk" \
             --target "$(git rev-parse HEAD)" \
             --title "Einkaufsliste (Familie) $VERSION_NAME" \
-            --notes-file "$RUNNER_TEMP/notes.md"
+            --notes-file "$RUNNER_TEMP/notes.md" 2> "$RUNNER_TEMP/gh.err" || {
+              sed 's/^/::error::/' "$RUNNER_TEMP/gh.err"
+              exit 1
+            }
 
       - name: Keep the APK for the F-Droid job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
