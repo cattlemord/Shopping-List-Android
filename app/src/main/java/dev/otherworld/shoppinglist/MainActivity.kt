@@ -28,6 +28,8 @@ import dev.otherworld.shoppinglist.ui.common.parseHexColor
 import dev.otherworld.shoppinglist.ui.theme.AppBackground
 import dev.otherworld.shoppinglist.ui.theme.DefaultBrand
 import dev.otherworld.shoppinglist.ui.theme.ShoppingListTheme
+import dev.otherworld.shoppinglist.fork.theme.ForkBackground // fork
+import dev.otherworld.shoppinglist.fork.theme.ForkTheme // fork
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -86,11 +88,11 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            ShoppingListTheme(brandColor = brand, dark = dark) {
+            ForkTheme(brandColor = brand, dark = dark) {
                 CompositionLocalProvider(
                     LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 ) {
-                    AppBackground {
+                    ForkBackground {
                         AppRoot()
                     }
                 }

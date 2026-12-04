@@ -46,6 +46,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.otherworld.shoppinglist"
+        applicationIdSuffix = ".mein" // fork: installs beside the store version
         minSdk = 26
         targetSdk = 36
         versionCode = 12
