@@ -39,7 +39,7 @@ env:
   FORK_BRANCH: dev
   MIRROR_BRANCH: upstream-dev
   APP_ID: dev.otherworld.shoppinglist.mein
-  REPO_URL: https://cattlemord.github.io/shopping-list-android/repo
+  REPO_URL: https://cattlemord.github.io/Shopping-List-Android/repo
 
 jobs:
   sync:

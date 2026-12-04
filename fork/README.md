@@ -36,7 +36,7 @@ für das Original aufbereiten.
 3. hat sich seit dem letzten Release nichts geändert: Ende
 4. sonst Tests, Release-Build, Signatur mit unserem Schlüssel
 5. GitHub-Release (für Obtainium) und F-Droid-Verzeichnis unter
-   <https://cattlemord.github.io/shopping-list-android/>
+   <https://cattlemord.github.io/Shopping-List-Android/>
 
 Version: Original-Version plus Laufnummer, z. B. `0.12.0-mein.7`; der versionCode ist
 Original-Code × 100000 + Laufnummer und steigt damit immer.
@@ -106,7 +106,7 @@ Hinweis ab.
 
 ## Installieren
 
-- **F-Droid / Droid-ify:** <https://cattlemord.github.io/shopping-list-android/> öffnen,
+- **F-Droid / Droid-ify:** <https://cattlemord.github.io/Shopping-List-Android/> öffnen,
   QR-Code scannen oder „Verzeichnis hinzufügen“ tippen.
 - **Obtainium:** App hinzufügen mit `https://github.com/cattlemord/shopping-list-android`.
 
