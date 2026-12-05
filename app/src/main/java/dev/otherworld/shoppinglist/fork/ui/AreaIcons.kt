@@ -4,11 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.BakeryDining
-import androidx.compose.material.icons.outlined.LocalDrink
-import androidx.compose.material.icons.outlined.Soap
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,11 +39,11 @@ enum class AreaIcon(val id: String) {
         get() = when (this) {
             COOL_MEAT -> CoolMeat
             PRODUCE -> Produce
-            BAKERY -> Icons.Outlined.BakeryDining
+            BAKERY -> Bakery
             CANNED -> Canned
-            DRUGSTORE -> Icons.Outlined.Soap
-            DRINKS -> Icons.Outlined.LocalDrink
-            FROZEN -> Icons.Outlined.AcUnit
+            DRUGSTORE -> Drugstore
+            DRINKS -> Drinks
+            FROZEN -> Frozen
         }
 
     companion object {
@@ -94,54 +89,88 @@ internal fun AreaGlyph(name: String?, color: Color, size: Dp) {
 /** How a pictogram choice is stored: by the area's folded name, so it survives id changes. */
 internal fun areaKey(name: String): String = fold(name).trim()
 
-// ---- Hand-drawn pictograms (24×24, outlines, tinted like any icon) ----
+// ---- Pictograms: own drawings, 24×24 thin outlines, tinted like any icon ----
 
-private fun outline(name: String, vararg paths: Pair<String, Float>): ImageVector =
+/** Thin, even outlines with round ends, like a line-icon set. */
+private fun outline(name: String, vararg paths: String): ImageVector =
     ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-        paths.forEach { (d, width) ->
+        paths.forEach { d ->
             addPath(
                 pathData = PathParser().parsePathString(d).toNodes(),
                 fill = null,
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = width,
+                strokeLineWidth = 1.5f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             )
         }
     }.build()
 
-private fun ellipse(cx: Float, cy: Float, rx: Float, ry: Float) =
-    "M${cx - rx} $cy A$rx $ry 0 1 0 ${cx + rx} $cy A$rx $ry 0 1 0 ${cx - rx} $cy Z"
-
-/** A sausage and a snowflake: chilled goods, cold cuts, dairy. */
 private val CoolMeat: ImageVector by lazy {
     outline(
         "fork.CoolMeat",
-        "M3.5 13.5 Q7.5 20.5 15 18.6" to 4.4f,
-        "M2.2 12.2 l-0.8 -1.2 M16.6 19.6 l1.2 0.9" to 1.8f,
-        "M18 2 v9 M14.1 4.25 l7.8 4.5 M14.1 8.75 l7.8 -4.5" to 1.8f,
+        "M4 12.5 C5.5 17.6 10 19.9 15 18.9 A1.9 1.9 0 0 0 14.6 15.1 C11 15.8 8.2 14 7.4 11.3 A1.75 1.75 0 0 0 4 12.5 Z",
+        "M4.4 10.9 L3.4 9.5 M16.9 17.4 L18.4 17.8",
+        "M8.6 14.6 Q9.4 15.6 10.6 16",
+        "M17.50 11.00 L17.50 2.20 M13.69 8.80 L21.31 4.40 M13.69 4.40 L21.31 8.80",
     )
 }
 
-/** A banana and a tomato: fruit and vegetables. */
 private val Produce: ImageVector by lazy {
     outline(
         "fork.Produce",
-        "M3 9.5 C3.5 16.5 9 20.5 16 19.6 C10.8 18 7.2 14.5 6.3 9.2 Z" to 1.8f,
-        "M3 9.5 l-0.3 -1.8 l2.6 -0.2 l1 1.7" to 1.8f,
-        "M16.6 4.4 C21.2 4.4 22.2 8.5 21 10.8 C19.8 13 13.4 13 12.2 10.8 C11 8.5 12 4.4 16.6 4.4 Z" to 1.8f,
-        "M16.6 4.4 V2 M14.6 5.6 L16.6 4.3 L18.6 5.6" to 1.8f,
+        "M4.8 4.2 C2.6 10 4.3 16.8 10.6 19.9 L11.6 19 C8.4 15.6 7.6 10.4 8.6 4.6 Z",
+        "M4.8 4.2 L5.3 2.4 L8 2.6 L8.6 4.6",
+        "M6.4 7 C5.8 11.6 7.2 15.6 10.2 18.4",
+        "M16 8.6 C20 8.6 22 11 21.6 14.2 C21.2 17.5 18.8 19.5 16 19.5 C13.2 19.5 10.8 17.5 10.4 14.2 C10 11 12 8.6 16 8.6 Z",
+        "M16 8.8 V6.2 M13.6 10 L16 8.9 L18.4 10 M14.8 11 L16 9 L17.2 11",
     )
 }
 
-/** A tin and a fork wound with spaghetti: tins, pasta, the pantry. */
+private val Bakery: ImageVector by lazy {
+    outline(
+        "fork.Bakery",
+        "M3 15.5 C3 9.6 7.5 7 12 7 C16.5 7 21 9.6 21 15.5 V16.4 C21 17.3 20.3 18 19.4 18 H4.6 C3.7 18 3 17.3 3 16.4 Z",
+        "M7.4 9.8 L8.9 12 M11.3 8.8 L12.8 11.2 M15.2 9.4 L16.6 11.6",
+    )
+}
+
 private val Canned: ImageVector by lazy {
     outline(
         "fork.Canned",
-        ellipse(7f, 9.5f, 4.8f, 1.7f) to 1.8f,
-        "M2.2 9.5 V18.8 A4.8 1.7 0 0 0 11.8 18.8 V9.5" to 1.8f,
-        "M5 9.2 h3.2 M4.6 13.4 h4.8 v3.4 h-4.8 z" to 1.8f,
-        "M18.5 22 V13.2 M16.3 2.5 V6.8 M18.5 2.2 V6.8 M20.7 2.5 V6.8 M16.3 6.8 Q16.3 9.4 18.5 9.4 Q20.7 9.4 20.7 6.8" to 1.8f,
-        "M14.6 7.4 C16.5 6.2 21.6 6.8 22.3 8.2 C22.8 9.6 14 10 14.4 11.6 C14.8 13 21.6 12.6 22.2 11.4" to 1.8f,
+        "M3 6.5 A5 1.8 0 1 0 13 6.5 A5 1.8 0 1 0 3 6.5 Z",
+        "M4.6 6.5 A3.4 1.05 0 1 0 11.4 6.5 A3.4 1.05 0 1 0 4.6 6.5 Z",
+        "M3 6.5 V18.7 A5 1.8 0 0 0 13 18.7 V6.5",
+        "M3 10.4 A5 1.8 0 0 0 13 10.4 M3 15 A5 1.8 0 0 0 13 15",
+        "M19 21.5 V12.6 M17.2 3 V7.2 M19 2.8 V7.2 M20.8 3 V7.2 M17.2 7.2 Q17.2 9.6 19 9.6 Q20.8 9.6 20.8 7.2",
+        "M15.9 8.2 A3.1 1.1 0 1 0 22.1 8.2 A3.1 1.1 0 1 0 15.9 8.2 Z",
+        "M16.4 10.3 A2.6 0.95 0 1 0 21.6 10.3 A2.6 0.95 0 1 0 16.4 10.3 Z",
+    )
+}
+
+private val Drugstore: ImageVector by lazy {
+    outline(
+        "fork.Drugstore",
+        "M7 12 C7 10.9 7.9 10 9 10 H15 C16.1 10 17 10.9 17 12 V19.5 C17 20.6 16.1 21.5 15 21.5 H9 C7.9 21.5 7 20.6 7 19.5 Z",
+        "M10.5 10 V7.5 H13.5 V10 M12 7.5 V5 M9.5 5 H15.5 L17 6.2",
+        "M9.8 14.5 H14.2",
+        "M2.9 5.5 A1.6 1.6 0 1 0 6.1 5.5 A1.6 1.6 0 1 0 2.9 5.5 Z",
+        "M18.6 12.5 A1.2 1.2 0 1 0 21.0 12.5 A1.2 1.2 0 1 0 18.6 12.5 Z",
+        "M3.3000000000000003 10.2 A0.9 0.9 0 1 0 5.1000000000000005 10.2 A0.9 0.9 0 1 0 3.3000000000000003 10.2 Z",
+    )
+}
+
+private val Drinks: ImageVector by lazy {
+    outline(
+        "fork.Drinks",
+        "M10 2.5 H14 V5 C14 6 17 7 17 10 V19.5 C17 20.6 16.1 21.5 15 21.5 H9 C7.9 21.5 7 20.6 7 19.5 V10 C7 7 10 6 10 5 Z",
+        "M10 4.6 H14 M7 12.5 H17 M7 17 H17",
+    )
+}
+
+private val Frozen: ImageVector by lazy {
+    outline(
+        "fork.Frozen",
+        "M12.00 21.00 L12.00 3.00 M4.21 16.50 L19.79 7.50 M4.21 7.50 L19.79 16.50 M12.00 6.42 L10.33 4.43 M12.00 6.42 L13.67 4.43 M7.17 9.21 L4.61 9.66 M7.17 9.21 L6.28 6.77 M7.17 14.79 L6.28 17.23 M7.17 14.79 L4.61 14.34 M12.00 17.58 L13.67 19.57 M12.00 17.58 L10.33 19.57 M16.83 14.79 L19.39 14.34 M16.83 14.79 L17.72 17.23 M16.83 9.21 L17.72 6.77 M16.83 9.21 L19.39 9.66",
     )
 }
