@@ -1,0 +1,195 @@
+{
+  "repo": {
+    "name": {
+      "en-US": "Einkaufsliste (Familie)"
+    },
+    "description": {
+      "en-US": "Eigenes Verzeichnis für den Fork der Nextcloud-Einkaufsliste. Quellcode: https://github.com/cattlemord/shopping-list-android"
+    },
+    "icon": {
+      "en-US": {
+        "name": "/icons/icon.png",
+        "sha256": "ceeeff33a8c3c6e1914f1b77bae919a9ce79b91e3d79bc7298251d242c187db5",
+        "size": 943
+      }
+    },
+    "address": "https://raw.githubusercontent.com/cattlemord/Shopping-List-Android/gh-pages/repo",
+    "timestamp": 1796460343000,
+    "categories": {
+      "Money": {
+        "name": {
+          "en-US": "Money"
+        }
+      }
+    }
+  },
+  "packages": {
+    "dev.otherworld.shoppinglist.mein": {
+      "metadata": {
+        "added": 1796453313000,
+        "categories": [
+          "Money"
+        ],
+        "changelog": "https://github.com/cattlemord/shopping-list-android/releases",
+        "issueTracker": "https://github.com/cattlemord/shopping-list-android/issues",
+        "lastUpdated": 1796460343000,
+        "license": "AGPL-3.0-or-later",
+        "sourceCode": "https://github.com/cattlemord/shopping-list-android/tree/dev",
+        "authorName": "otherworld-dev (Original), Fork von cattlemord",
+        "name": {
+          "en-US": "Einkaufsliste (Familie)"
+        },
+        "summary": {
+          "en-US": "Nextcloud-Einkaufsliste mit Vorschlägen beim Tippen"
+        },
+        "description": {
+          "en-US": "Fork der App „Shopping List for Nextcloud“ (otherworld-dev/Shopping-List-Android)\nmit freundlicherem Aussehen und zwei Zusatzfunktionen:\n\n* Vorschläge beim Tippen aus dem eigenen Kaufverlauf und den Stichwörtern der Abteilungen\n* Abgehakte Einträge ganz ausblenden, mit Rückgängig nach dem Abhaken\n\nLäuft neben der Originalversion aus Play oder F-Droid. Updates der Originalentwickler\nwerden jede Nacht automatisch übernommen.\n\nQuellcode (AGPL-3.0-or-later): https://github.com/cattlemord/shopping-list-android"
+        },
+        "preferredSigner": "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8"
+      },
+      "versions": {
+        "6c71d3973de4bea5fa8763aeea6608fe23ba1811a40cda332ab88ab5a0f3cbfc": {
+          "added": 1796460343000,
+          "file": {
+            "name": "/einkaufsliste-0.12.0-mein.11.apk",
+            "sha256": "6c71d3973de4bea5fa8763aeea6608fe23ba1811a40cda332ab88ab5a0f3cbfc",
+            "size": 2563706
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a",
+              "x86",
+              "x86_64"
+            ],
+            "versionName": "0.12.0-mein.11",
+            "versionCode": 1200011,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
+        "fb429ebb41bf49fdb052c28cb39c110316b16ff1071c6929d7700cbd9f333672": {
+          "added": 1796457380000,
+          "file": {
+            "name": "/einkaufsliste-0.12.0-mein.9.apk",
+            "sha256": "fb429ebb41bf49fdb052c28cb39c110316b16ff1071c6929d7700cbd9f333672",
+            "size": 2563710
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a",
+              "x86",
+              "x86_64"
+            ],
+            "versionName": "0.12.0-mein.9",
+            "versionCode": 1200009,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        },
+        "f1047fa03e21cce0d73672cc7f585c2b748cca71d33c94d8ff397cb0ff5eef7d": {
+          "added": 1796453313000,
+          "file": {
+            "name": "/einkaufsliste-0.12.0-mein.8.apk",
+            "sha256": "f1047fa03e21cce0d73672cc7f585c2b748cca71d33c94d8ff397cb0ff5eef7d",
+            "size": 2563710
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a",
+              "armeabi-v7a",
+              "x86",
+              "x86_64"
+            ],
+            "versionName": "0.12.0-mein.8",
+            "versionCode": 1200008,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 36
+            },
+            "signer": {
+              "sha256": [
+                "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.RECEIVE_BOOT_COMPLETED"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

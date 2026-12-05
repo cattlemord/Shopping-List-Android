@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="icon.png" name="Einkaufsliste (Familie)" pubkey="308204f6308202dea003020102020900ffdba27cd31141c7300d06092a864886f70d01010c05003028312630240603550403131d45696e6b617566736c697374652046616d696c696520462d44726f69643020170d3236313230343230323530345a180f32313236313131303230323530345a3028312630240603550403131d45696e6b617566736c697374652046616d696c696520462d44726f696430820222300d06092a864886f70d01010105000382020f003082020a0282020100ac76f318b7f7e6e948254dd44c1ec4e9c80e71f0849597057c314f10fe8afc2c36c631221888984980cde6b701e69657df1fbd35f7c231e833587f8d584476c52156ddc83713195b3769cdfe4e9e5ac1a331fab3993a57de028b727068dcbd0ca66740263ca8e7293a25242ed5681c35fb8f0affa63994948c4c32bf9900b35a2720cc02707f948a989da74d0bf4e1e5e81f49a71975e72dbffc267e3acf0b595cdf4f6721cbfb448f438bee9216857c4a7227b759ba61d2eb737b6f6f4ddae4e823a7893ebc0392747580d000edac41b861dd4833d77aab963cd7bac1982acbf4897183855d29d883019dbe9353c009ec955395221562e38832a6267e7bffe6a874db0a70fef928c03f9fbd63f84d66cc8694a89cea06b3b349dcab2a245c45c79cac82f3ade9893b31400ad21751d1bcfc6a111949115c7c3ce644c0d347a728a0e3f81eb5be0dc03ad0656b61c8ff6a241d90b9682de456043aecf2931ec3be3c070b31c77fb03a966b776467f388c12fc546043b7a13bbc1f22b4b58e70c22ce66fc26cad41086ec9120019f634b6da3a81e121a14c725e00faeb3f27a195d54bf9870fba61c679a1f83fc79c168dfb9c9685b050a7ce29f442a165114ec5373f49125a76d7d174c8db8b5df52b86764f73fdd344ae9f775fbdd03f944a8620c2d2e755351dfb92a9287d8fbe840d3098e68d8784eeab3c5e47879e12cf30203010001a321301f301d0603551d0e041604146907568d086fcfbb2172d74ed65fc78f2f2c656f300d06092a864886f70d01010c050003820201002db5611e4ae720903b3f9391dfe3aef1d0c4bdda46a8e8275e694f89673815b5e3fe5100c9dccfe7cbdce679c145d68641018e3150804354b9ff3b445b8cd246a752784c86fc2a68441f8b40d5c4dd60e991564347a7b46e0f74d5667f1a9c48dedc65238418c10731e53a58786a560313d489c97d35ea9ac5b793e9b4c08ff77c9319175ef66cf8648b0079d70c2ec096e08625eac6ece0f24dcbccc7a67f9dab35cbdac7100c34ed2aed126436607641b7d829b11ba0f40382d4b8d8c7e097375344a154564fd70a65f043a764a736c6a1c1da92e0e46a935cf79b365bd7e31f09c2ef9297900223c5ff2b4fce47b28f2c810c97145b10747d6617a6f04269b861880070a5c32bb5d8b1ff11601805d3012d3f1194e20c0761f2494e4288cd4c05dc96d57f6f9cd054562436feaac595b2b504869177f05f951c3bfc8cb424b2286eec13a2fc97abe40122fb00223ff9321d0c4c3338c6505bc3b5ed8f1956b52c28f3ec289d451e40c26886c08ab5545ae8fffcfc88adab5b758ccc18ab99c9c7a584c31042ac2d4157defa59e2e37a231a255b08e251aeb9a93f6d6d29b6f9b0942d27932d4bd8936e7693fb5afd4ff81170e61c39bc53fc55d4dc57d82545384acbee63b7056ddfa859623b965bd59c8cc72d26b55a71861f06d857931a4e5b796b7a71e2bc243ef015d47584fe27454a99470cb0aa992c72d655069367" timestamp="1796460343" url="https://raw.githubusercontent.com/cattlemord/Shopping-List-Android/gh-pages/repo" version="20002">
+		<description>Eigenes Verzeichnis für den Fork der Nextcloud-Einkaufsliste. Quellcode: https://github.com/cattlemord/shopping-list-android</description>
+	</repo>
+	<application id="dev.otherworld.shoppinglist.mein">
+		<id>dev.otherworld.shoppinglist.mein</id>
+		<added>2026-12-05</added>
+		<lastupdated>2026-12-05</lastupdated>
+		<name>Einkaufsliste (Familie)</name>
+		<summary>Nextcloud-Einkaufsliste mit Vorschlägen beim Tippen</summary>
+		<desc>Fork der App „Shopping List for Nextcloud“ (otherworld-dev/Shopping-List-Android)
+mit freundlicherem Aussehen und zwei Zusatzfunktionen:
+
+* Vorschläge beim Tippen aus dem eigenen Kaufverlauf und den Stichwörtern der Abteilungen
+* Abgehakte Einträge ganz ausblenden, mit Rückgängig nach dem Abhaken
+
+Läuft neben der Originalversion aus Play oder F-Droid. Updates der Originalentwickler
+werden jede Nacht automatisch übernommen.
+
+Quellcode (AGPL-3.0-or-later): https://github.com/cattlemord/shopping-list-android</desc>
+		<license>AGPL-3.0-or-later</license>
+		<categories>Money</categories>
+		<category>Money</category>
+		<web></web>
+		<source>https://github.com/cattlemord/shopping-list-android/tree/dev</source>
+		<tracker>https://github.com/cattlemord/shopping-list-android/issues</tracker>
+		<changelog>https://github.com/cattlemord/shopping-list-android/releases</changelog>
+		<author>otherworld-dev (Original), Fork von cattlemord</author>
+		<marketversion></marketversion>
+		<marketvercode>1200011</marketvercode>
+		<package>
+			<version>0.12.0-mein.11</version>
+			<versioncode>1200011</versioncode>
+			<apkname>einkaufsliste-0.12.0-mein.11.apk</apkname>
+			<hash type="sha256">6c71d3973de4bea5fa8763aeea6608fe23ba1811a40cda332ab88ab5a0f3cbfc</hash>
+			<size>2563706</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>36</targetSdkVersion>
+			<added>2026-12-05</added>
+			<sig>4087cb17d9464d5e1550eee40461ba08</sig>
+			<permissions>ACCESS_NETWORK_STATE,FOREGROUND_SERVICE,INTERNET,RECEIVE_BOOT_COMPLETED,WAKE_LOCK,dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a,armeabi-v7a,x86,x86_64</nativecode>
+		</package>
+		<package>
+			<version>0.12.0-mein.9</version>
+			<versioncode>1200009</versioncode>
+			<apkname>einkaufsliste-0.12.0-mein.9.apk</apkname>
+			<hash type="sha256">fb429ebb41bf49fdb052c28cb39c110316b16ff1071c6929d7700cbd9f333672</hash>
+			<size>2563710</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>36</targetSdkVersion>
+			<added>2026-12-05</added>
+			<sig>4087cb17d9464d5e1550eee40461ba08</sig>
+			<permissions>ACCESS_NETWORK_STATE,FOREGROUND_SERVICE,INTERNET,RECEIVE_BOOT_COMPLETED,WAKE_LOCK,dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a,armeabi-v7a,x86,x86_64</nativecode>
+		</package>
+		<package>
+			<version>0.12.0-mein.8</version>
+			<versioncode>1200008</versioncode>
+			<apkname>einkaufsliste-0.12.0-mein.8.apk</apkname>
+			<hash type="sha256">f1047fa03e21cce0d73672cc7f585c2b748cca71d33c94d8ff397cb0ff5eef7d</hash>
+			<size>2563710</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>36</targetSdkVersion>
+			<added>2026-12-05</added>
+			<sig>4087cb17d9464d5e1550eee40461ba08</sig>
+			<permissions>ACCESS_NETWORK_STATE,FOREGROUND_SERVICE,INTERNET,RECEIVE_BOOT_COMPLETED,WAKE_LOCK,dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a,armeabi-v7a,x86,x86_64</nativecode>
+		</package>
+	</application>
+</fdroid>

@@ -1,0 +1,175 @@
+{
+  "repo": {
+    "timestamp": 1796460343000,
+    "version": 20002,
+    "name": "Einkaufsliste (Familie)",
+    "icon": "icon.png",
+    "address": "https://raw.githubusercontent.com/cattlemord/Shopping-List-Android/gh-pages/repo",
+    "description": "Eigenes Verzeichnis f\u00fcr den Fork der Nextcloud-Einkaufsliste. Quellcode: https://github.com/cattlemord/shopping-list-android"
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "authorName": "otherworld-dev (Original), Fork von cattlemord",
+      "categories": [
+        "Money"
+      ],
+      "changelog": "https://github.com/cattlemord/shopping-list-android/releases",
+      "suggestedVersionCode": "1200011",
+      "description": "Fork der App \u201eShopping List for Nextcloud\u201c (otherworld-dev/Shopping-List-Android)\nmit freundlicherem Aussehen und zwei Zusatzfunktionen:\n\n* Vorschl\u00e4ge beim Tippen aus dem eigenen Kaufverlauf und den Stichw\u00f6rtern der Abteilungen\n* Abgehakte Eintr\u00e4ge ganz ausblenden, mit R\u00fcckg\u00e4ngig nach dem Abhaken\n\nL\u00e4uft neben der Originalversion aus Play oder F-Droid. Updates der Originalentwickler\nwerden jede Nacht automatisch \u00fcbernommen.\n\nQuellcode (AGPL-3.0-or-later): https://github.com/cattlemord/shopping-list-android",
+      "issueTracker": "https://github.com/cattlemord/shopping-list-android/issues",
+      "license": "AGPL-3.0-or-later",
+      "name": "Einkaufsliste (Familie)",
+      "sourceCode": "https://github.com/cattlemord/shopping-list-android/tree/dev",
+      "summary": "Nextcloud-Einkaufsliste mit Vorschl\u00e4gen beim Tippen",
+      "added": 1796453313000,
+      "packageName": "dev.otherworld.shoppinglist.mein",
+      "lastUpdated": 1796460343000
+    }
+  ],
+  "packages": {
+    "dev.otherworld.shoppinglist.mein": [
+      {
+        "added": 1796460343000,
+        "apkName": "einkaufsliste-0.12.0-mein.11.apk",
+        "hash": "6c71d3973de4bea5fa8763aeea6608fe23ba1811a40cda332ab88ab5a0f3cbfc",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "dev.otherworld.shoppinglist.mein",
+        "sig": "4087cb17d9464d5e1550eee40461ba08",
+        "signer": "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8",
+        "size": 2563706,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1200011,
+        "versionName": "0.12.0-mein.11"
+      },
+      {
+        "added": 1796457380000,
+        "apkName": "einkaufsliste-0.12.0-mein.9.apk",
+        "hash": "fb429ebb41bf49fdb052c28cb39c110316b16ff1071c6929d7700cbd9f333672",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "dev.otherworld.shoppinglist.mein",
+        "sig": "4087cb17d9464d5e1550eee40461ba08",
+        "signer": "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8",
+        "size": 2563710,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1200009,
+        "versionName": "0.12.0-mein.9"
+      },
+      {
+        "added": 1796453313000,
+        "apkName": "einkaufsliste-0.12.0-mein.8.apk",
+        "hash": "f1047fa03e21cce0d73672cc7f585c2b748cca71d33c94d8ff397cb0ff5eef7d",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "dev.otherworld.shoppinglist.mein",
+        "sig": "4087cb17d9464d5e1550eee40461ba08",
+        "signer": "3f938bfe5ed151464fe39270e4bb2b20eec259cf011e746f70ae5b6b55a1bcc8",
+        "size": 2563710,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "dev.otherworld.shoppinglist.mein.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1200008,
+        "versionName": "0.12.0-mein.8"
+      }
+    ]
+  }
+}
