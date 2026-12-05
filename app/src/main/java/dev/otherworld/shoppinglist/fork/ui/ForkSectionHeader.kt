@@ -78,7 +78,7 @@ internal fun ForkSectionHeader(
             .padding(start = 4.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AreaGlyph(name, color ?: palette.textMuted, 22.dp, MaterialTheme.colorScheme.background)
+        AreaGlyph(name, color ?: palette.textMuted, 26.dp, MaterialTheme.colorScheme.background)
         Spacer(Modifier.width(8.dp))
         Text(
             name.uppercase(),
@@ -131,7 +131,7 @@ private fun AreaIconDialog(name: String, color: Color, onDismiss: () -> Unit) {
                             .clickable(role = Role.Button) { prefs.setAreaIcon(key, icon.id); onDismiss() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        AreaPictogram(icon, color, 30.dp, chipBg)
+                        AreaPictogram(icon, color, 34.dp, chipBg)
                     }
                 }
                 Box(

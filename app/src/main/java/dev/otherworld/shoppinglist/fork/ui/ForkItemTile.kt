@@ -187,7 +187,7 @@ private fun ForkAreaTag(area: ShopAreaModel?, background: Color) {
     val color = parseHexColor(area?.color) ?: palette.textMuted
     val name = area?.name ?: stringResource(R.string.section_other)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        AreaGlyph(area?.name, color, 16.dp, background)
+        AreaGlyph(area?.name, color, 18.dp, background)
         Spacer(Modifier.width(5.dp))
         Text(
             name,
