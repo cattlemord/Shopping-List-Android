@@ -1,7 +1,20 @@
 package dev.otherworld.shoppinglist.fork.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import dev.otherworld.shoppinglist.fork.rememberFork
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -32,6 +45,7 @@ import dev.otherworld.shoppinglist.R
 import dev.otherworld.shoppinglist.fork.theme.LocalForkPalette
 
 /** An area's heading: a coloured dot and its name in small capitals. Tapping folds the area. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ForkSectionHeader(
     name: String,
@@ -41,25 +55,29 @@ internal fun ForkSectionHeader(
     onToggle: (() -> Unit)?,
     collapseLabel: Int,
     expandLabel: Int,
+    /** Whether a long press may pick the area's pictogram (not for the "Checked" heading). */
+    iconEditable: Boolean = true,
 ) {
     val palette = LocalForkPalette.current
+    var pickIcon by remember { mutableStateOf(false) }
+    val pickLabel = stringResource(R.string.fork_area_icon_pick)
     Row(
         Modifier
             .fillMaxWidth()
             // Opaque, so the pinned copy can sit over the tiles scrolling under it.
             .background(MaterialTheme.colorScheme.background)
             .heightIn(min = 44.dp)
-            .let { modifier ->
-                if (onToggle == null) modifier
-                else modifier.clickable(
-                    onClickLabel = stringResource(if (collapsed) expandLabel else collapseLabel),
-                    onClick = onToggle,
-                )
-            }
-            .padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
+            .combinedClickable(
+                enabled = onToggle != null || iconEditable,
+                onClickLabel = stringResource(if (collapsed) expandLabel else collapseLabel),
+                onLongClickLabel = if (iconEditable) pickLabel else null,
+                onLongClick = if (iconEditable) ({ pickIcon = true }) else null,
+                onClick = { onToggle?.invoke() },
+            )
+            .padding(start = 4.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(10.dp).background(color ?: palette.textMuted, CircleShape))
+        AreaGlyph(name, color ?: palette.textMuted, 22.dp)
         Spacer(Modifier.width(8.dp))
         Text(
             name.uppercase(),
@@ -87,6 +105,51 @@ internal fun ForkSectionHeader(
             )
         }
     }
+    if (pickIcon) AreaIconDialog(name, color ?: palette.textMuted, onDismiss = { pickIcon = false })
+}
+
+/** Picks the pictogram for an area, by its name; kept on this phone. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AreaIconDialog(name: String, color: Color, onDismiss: () -> Unit) {
+    val prefs = rememberFork().forkPrefs()
+    val key = areaKey(name)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(name) },
+        text = {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AreaIcon.entries.forEach { icon ->
+                    Box(
+                        Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(color.copy(alpha = 0.12f))
+                            .clickable(role = Role.Button) { prefs.setAreaIcon(key, icon.id); onDismiss() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(icon.vector, contentDescription = icon.id, tint = color, modifier = Modifier.size(30.dp))
+                    }
+                }
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(color.copy(alpha = 0.12f))
+                        .clickable(role = Role.Button) { prefs.setAreaIcon(key, AreaIcon.NONE); onDismiss() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.size(14.dp).background(color, CircleShape))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = { prefs.setAreaIcon(key, null); onDismiss() }) {
+                Text(stringResource(R.string.fork_list_color_auto))
+            }
+        },
+    )
 }
 
 /**

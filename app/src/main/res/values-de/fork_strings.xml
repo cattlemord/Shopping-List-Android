@@ -19,4 +19,5 @@
     <string name="fork_item_done">%s erledigt</string>
     <string name="fork_hide_checked">Erledigte ausblenden</string>
     <string name="fork_hide_checked_hint">Abgehakte Einträge verschwinden aus der Liste; ein Knopf unten zeigt sie wieder an.</string>
+    <string name="fork_area_icon_pick">Piktogramm wählen</string>
 </resources>

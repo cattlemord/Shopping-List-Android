@@ -20,4 +20,5 @@
     <string name="fork_item_done">%s done</string>
     <string name="fork_hide_checked">Hide ticked items</string>
     <string name="fork_hide_checked_hint">Ticked items leave the list; a button at the bottom shows them again.</string>
+    <string name="fork_area_icon_pick">Choose pictogram</string>
 </resources>

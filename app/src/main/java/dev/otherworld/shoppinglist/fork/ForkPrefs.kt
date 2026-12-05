@@ -28,6 +28,23 @@ class ForkPrefs @Inject constructor(
 
     private val colorFlows = mutableMapOf<Long, MutableStateFlow<Int?>>()
 
+    // Pictograms picked by hand for areas, by folded area name; "none" keeps the plain dot.
+    private val _areaIcons = MutableStateFlow(
+        prefs.all.mapNotNull { (key, value) ->
+            if (key.startsWith(AREA_ICON_PREFIX) && value is String) key.removePrefix(AREA_ICON_PREFIX) to value else null
+        }.toMap(),
+    )
+    val areaIcons: StateFlow<Map<String, String>> = _areaIcons.asStateFlow()
+
+    /** [iconId] null goes back to the pictogram the name suggests. */
+    @Synchronized
+    fun setAreaIcon(areaKey: String, iconId: String?) {
+        _areaIcons.value = if (iconId == null) _areaIcons.value - areaKey else _areaIcons.value + (areaKey to iconId)
+        prefs.edit().apply {
+            if (iconId == null) remove(AREA_ICON_PREFIX + areaKey) else putString(AREA_ICON_PREFIX + areaKey, iconId)
+        }.apply()
+    }
+
     /**
      * The list's folded sections as the original screen reads them, with ticked items folded
      * away by default while [hideChecked] is on. The original toggle still flips the stored
@@ -69,5 +86,6 @@ class ForkPrefs @Inject constructor(
 
         private const val PREFS_NAME = "fork_prefs"
         private const val KEY_HIDE_CHECKED = "hide_checked"
+        private const val AREA_ICON_PREFIX = "area_icon."
     }
 }

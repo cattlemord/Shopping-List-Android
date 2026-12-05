@@ -86,7 +86,7 @@ internal fun ForkSectionHeaderHook(
     if (isChecked && onToggle != null && forkHidesChecked()) {
         ForkCheckedToggle(count = count, hidden = collapsed, onToggle = onToggle)
     } else {
-        ForkSectionHeader(name, color, count, collapsed, onToggle, collapseLabel, expandLabel)
+        ForkSectionHeader(name, color, count, collapsed, onToggle, collapseLabel, expandLabel, iconEditable = !isChecked)
     }
 }
 
