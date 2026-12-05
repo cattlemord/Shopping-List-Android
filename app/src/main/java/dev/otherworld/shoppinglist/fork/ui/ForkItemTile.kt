@@ -148,7 +148,7 @@ internal fun ForkItemTile(
         }
         if (showAreaName) {
             Spacer(Modifier.width(10.dp))
-            ForkAreaTag(area)
+            ForkAreaTag(area, if (checked) palette.tileDone else palette.tile)
         }
     }
 }
@@ -182,12 +182,12 @@ private fun ForkByline(byline: Byline) {
 
 /** The area's dot and name, for lists sorted A to Z or without headings. */
 @Composable
-private fun ForkAreaTag(area: ShopAreaModel?) {
+private fun ForkAreaTag(area: ShopAreaModel?, background: Color) {
     val palette = LocalForkPalette.current
     val color = parseHexColor(area?.color) ?: palette.textMuted
     val name = area?.name ?: stringResource(R.string.section_other)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        AreaGlyph(area?.name, color, 16.dp)
+        AreaGlyph(area?.name, color, 16.dp, background)
         Spacer(Modifier.width(5.dp))
         Text(
             name,

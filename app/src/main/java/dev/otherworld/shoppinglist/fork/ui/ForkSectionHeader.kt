@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import dev.otherworld.shoppinglist.fork.rememberFork
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +78,7 @@ internal fun ForkSectionHeader(
             .padding(start = 4.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AreaGlyph(name, color ?: palette.textMuted, 22.dp)
+        AreaGlyph(name, color ?: palette.textMuted, 22.dp, MaterialTheme.colorScheme.background)
         Spacer(Modifier.width(8.dp))
         Text(
             name.uppercase(),
@@ -114,6 +115,8 @@ internal fun ForkSectionHeader(
 private fun AreaIconDialog(name: String, color: Color, onDismiss: () -> Unit) {
     val prefs = rememberFork().forkPrefs()
     val key = areaKey(name)
+    // Opaque, so the pictograms' cut-outs match what's behind them.
+    val chipBg = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, color, 0.12f)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(name) },
@@ -124,18 +127,18 @@ private fun AreaIconDialog(name: String, color: Color, onDismiss: () -> Unit) {
                         Modifier
                             .size(52.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(color.copy(alpha = 0.12f))
+                            .background(chipBg)
                             .clickable(role = Role.Button) { prefs.setAreaIcon(key, icon.id); onDismiss() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(icon.vector, contentDescription = icon.id, tint = color, modifier = Modifier.size(30.dp))
+                        AreaPictogram(icon, color, 30.dp, chipBg)
                     }
                 }
                 Box(
                     Modifier
                         .size(52.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(color.copy(alpha = 0.12f))
+                        .background(chipBg)
                         .clickable(role = Role.Button) { prefs.setAreaIcon(key, AreaIcon.NONE); onDismiss() },
                     contentAlignment = Alignment.Center,
                 ) {

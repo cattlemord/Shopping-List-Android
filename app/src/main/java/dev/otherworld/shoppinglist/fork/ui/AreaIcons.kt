@@ -4,10 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,6 +17,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.group
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.otherworld.shoppinglist.domain.text.fold
@@ -36,7 +39,7 @@ enum class AreaIcon(val id: String) {
     SNACKS("snacks"),
     ;
 
-    val vector: ImageVector
+    internal val drawing: Drawing
         get() = when (this) {
             COOL_MEAT -> CoolMeat
             PRODUCE -> Produce
@@ -74,14 +77,17 @@ enum class AreaIcon(val id: String) {
     }
 }
 
-/** The area's pictogram in its colour, or a coloured dot when none fits. */
+/**
+ * The area's pictogram in its colour, or a coloured dot when none fits. [background] is what it
+ * sits on: overlapping parts are filled with it, so the one in front hides the one behind.
+ */
 @Composable
-internal fun AreaGlyph(name: String?, color: Color, size: Dp) {
+internal fun AreaGlyph(name: String?, color: Color, size: Dp, background: Color) {
     val overrides by rememberFork().forkPrefs().areaIcons.collectAsState()
     val override = name?.let { overrides[areaKey(it)] }
     val icon = if (override != null) AreaIcon.byId(override) else AreaIcon.forName(name)
     if (icon != null) {
-        Icon(icon.vector, contentDescription = null, tint = color, modifier = Modifier.size(size))
+        AreaPictogram(icon, color, size, background)
     } else {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             Box(Modifier.size(size * 0.5f).background(color, CircleShape))
@@ -89,27 +95,58 @@ internal fun AreaGlyph(name: String?, color: Color, size: Dp) {
     }
 }
 
+/** One pictogram, drawn in [color] on [background]. */
+@Composable
+internal fun AreaPictogram(icon: AreaIcon, color: Color, size: Dp, background: Color) {
+    val vector = remember(icon, color, background) { icon.drawing.toVector(color, background) }
+    Image(rememberVectorPainter(vector), contentDescription = null, modifier = Modifier.size(size))
+}
+
 /** How a pictogram choice is stored: by the area's folded name, so it survives id changes. */
 internal fun areaKey(name: String): String = fold(name).trim()
 
-// ---- Pictograms: own drawings, 24×24 thin outlines, tinted like any icon ----
+// ---- Pictograms: own drawings, 24×24 thin outlines ----
 
-/** Thin, even outlines with round ends, like a line-icon set. */
-private fun outline(name: String, vararg paths: String): ImageVector =
-    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-        paths.forEach { d ->
-            addPath(
-                pathData = PathParser().parsePathString(d).toNodes(),
-                fill = null,
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.5f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
-            )
-        }
-    }.build()
+/**
+ * One motif of a pictogram, turned by [rotation] degrees around its pivot. [fills] are its
+ * silhouettes, filled with the background so it covers what lies behind; [strokes] its lines.
+ */
+internal class Layer(
+    val rotation: Float,
+    val pivotX: Float,
+    val pivotY: Float,
+    val fills: List<String>,
+    val strokes: List<String>,
+)
 
-private val CoolMeat: ImageVector by lazy {
+/** A pictogram as layers, back to front. */
+internal class Drawing(val name: String, val layers: List<Layer>) {
+    fun toVector(color: Color, background: Color): ImageVector =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            layers.forEach { layer ->
+                group(rotate = layer.rotation, pivotX = layer.pivotX, pivotY = layer.pivotY) {
+                    layer.fills.forEach { d ->
+                        addPath(pathData = PathParser().parsePathString(d).toNodes(), fill = SolidColor(background))
+                    }
+                    layer.strokes.forEach { d ->
+                        addPath(
+                            pathData = PathParser().parsePathString(d).toNodes(),
+                            fill = null,
+                            stroke = SolidColor(color),
+                            strokeLineWidth = 1.5f,
+                            strokeLineCap = StrokeCap.Round,
+                            strokeLineJoin = StrokeJoin.Round,
+                        )
+                    }
+                }
+            }
+        }.build()
+}
+
+/** A flat pictogram: thin, even outlines with round ends, like a line-icon set. */
+private fun outline(name: String, vararg paths: String) = Drawing(name, listOf(Layer(0f, 12f, 12f, emptyList(), paths.toList())))
+
+private val CoolMeat: Drawing by lazy {
     outline(
         "fork.CoolMeat",
         "M4 12.5 C5.5 17.6 10 19.9 15 18.9 A1.9 1.9 0 0 0 14.6 15.1 C11 15.8 8.2 14 7.4 11.3 A1.75 1.75 0 0 0 4 12.5 Z",
@@ -119,7 +156,7 @@ private val CoolMeat: ImageVector by lazy {
     )
 }
 
-private val Produce: ImageVector by lazy {
+private val Produce: Drawing by lazy {
     outline(
         "fork.Produce",
         "M4.8 4.2 C2.6 10 4.3 16.8 10.6 19.9 L11.6 19 C8.4 15.6 7.6 10.4 8.6 4.6 Z",
@@ -130,7 +167,7 @@ private val Produce: ImageVector by lazy {
     )
 }
 
-private val Bakery: ImageVector by lazy {
+private val Bakery: Drawing by lazy {
     outline(
         "fork.Bakery",
         "M3 15.5 C3 9.6 7.5 7 12 7 C16.5 7 21 9.6 21 15.5 V16.4 C21 17.3 20.3 18 19.4 18 H4.6 C3.7 18 3 17.3 3 16.4 Z",
@@ -138,7 +175,7 @@ private val Bakery: ImageVector by lazy {
     )
 }
 
-private val Canned: ImageVector by lazy {
+private val Canned: Drawing by lazy {
     outline(
         "fork.Canned",
         "M3 6.5 A5 1.8 0 1 0 13 6.5 A5 1.8 0 1 0 3 6.5 Z",
@@ -151,7 +188,7 @@ private val Canned: ImageVector by lazy {
     )
 }
 
-private val Drugstore: ImageVector by lazy {
+private val Drugstore: Drawing by lazy {
     outline(
         "fork.Drugstore",
         "M7 12 C7 10.9 7.9 10 9 10 H15 C16.1 10 17 10.9 17 12 V19.5 C17 20.6 16.1 21.5 15 21.5 H9 C7.9 21.5 7 20.6 7 19.5 Z",
@@ -163,7 +200,7 @@ private val Drugstore: ImageVector by lazy {
     )
 }
 
-private val Drinks: ImageVector by lazy {
+private val Drinks: Drawing by lazy {
     outline(
         "fork.Drinks",
         "M10 2.5 H14 V5 C14 6 17 7 17 10 V19.5 C17 20.6 16.1 21.5 15 21.5 H9 C7.9 21.5 7 20.6 7 19.5 V10 C7 7 10 6 10 5 Z",
@@ -171,26 +208,57 @@ private val Drinks: ImageVector by lazy {
     )
 }
 
-private val Frozen: ImageVector by lazy {
+private val Frozen: Drawing by lazy {
     outline(
         "fork.Frozen",
         "M12.00 21.00 L12.00 3.00 M4.21 16.50 L19.79 7.50 M4.21 7.50 L19.79 16.50 M12.00 6.42 L10.33 4.43 M12.00 6.42 L13.67 4.43 M7.17 9.21 L4.61 9.66 M7.17 9.21 L6.28 6.77 M7.17 14.79 L6.28 17.23 M7.17 14.79 L4.61 14.34 M12.00 17.58 L13.67 19.57 M12.00 17.58 L10.33 19.57 M16.83 14.79 L19.39 14.34 M16.83 14.79 L17.72 17.23 M16.83 9.21 L17.72 6.77 M16.83 9.21 L19.39 9.66",
     )
 }
 
-/** A crisp packet, a popcorn tub and a gummy bear: snacks and sweets. */
-private val Snacks: ImageVector by lazy {
-    outline(
+/** A crisp packet, a popcorn tub and a gummy bear, tilted and overlapping: snacks and sweets. */
+private val Snacks: Drawing by lazy {
+    Drawing(
         "fork.Snacks",
-        "M2.40 4.40 L3.70 3.30 L5.00 4.40 L6.30 3.30 L7.60 4.40 L8.90 3.30 L10.20 4.40 C9.4 8 9.4 16 10.2 19.8 L8.90 20.90 L7.60 19.80 L6.30 20.90 L5.00 19.80 L3.70 20.90 L2.40 19.80 C3.2 16 3.2 8 2.4 4.4 Z",
-        "M4.4 12 A1.9 1.4 0 1 0 8.2 12 A1.9 1.4 0 1 0 4.4 12 Z",
-        "M12.4 6.2 L13.4 9.8 H17.8 L18.8 6.2 Z",
-        "M14.6 6.2 L14.9 9.8 M16.6 6.2 L16.3 9.8",
-        "M12.4 6.2 A0.95 0.95 0 0 1 13.6 4.8 A1.05 1.05 0 0 1 15.4 4 A1.05 1.05 0 0 1 17.4 4.3 A0.95 0.95 0 0 1 18.8 6.2",
-        "M14.4 4.3 A1 1 0 0 1 15.6 2.5 A1 1 0 0 1 17.6 3.1 A0.8 0.8 0 0 1 17.5 4.3",
-        "M15.3 13.6 A2.3 2.0 0 1 0 19.900000000000002 13.6 A2.3 2.0 0 1 0 15.3 13.6 Z",
-        "M14.75 11.7 A0.85 0.85 0 1 0 16.45 11.7 A0.85 0.85 0 1 0 14.75 11.7 Z",
-        "M18.75 11.7 A0.85 0.85 0 1 0 20.450000000000003 11.7 A0.85 0.85 0 1 0 18.75 11.7 Z",
-        "M15.5 15.4 C13.8 15.8 13.6 17.7 15 17.9 C13.9 19.1 14.2 21.4 16 21.2 C16.8 21.1 17.1 20.6 17.6 20.6 C18.1 20.6 18.4 21.1 19.2 21.2 C21 21.4 21.3 19.1 20.2 17.9 C21.6 17.7 21.4 15.8 19.7 15.4",
+        listOf(
+        Layer(
+            16.0f, 16.2f, 7.0f,
+            fills = listOf(
+                "M12.2 6.4 A0.95 0.95 0 0 1 13.4 5 A1.05 1.05 0 0 1 15.2 4.2 A1.05 1.05 0 0 1 17.2 4.5 A0.95 0.95 0 0 1 18.6 6.4 L17.6 10.6 H13.2 Z",
+                "M14.2 4.5 A1 1 0 0 1 15.4 2.7 A1 1 0 0 1 17.4 3.3 A0.8 0.8 0 0 1 17.3 4.5 Z",
+            ),
+            strokes = listOf(
+                "M12.2 6.4 L13.2 10.6 H17.6 L18.6 6.4 Z",
+                "M14.4 6.4 L14.8 10.6 M16.4 6.4 L16.1 10.6",
+                "M12.2 6.4 A0.95 0.95 0 0 1 13.4 5 A1.05 1.05 0 0 1 15.2 4.2 A1.05 1.05 0 0 1 17.2 4.5 A0.95 0.95 0 0 1 18.6 6.4",
+                "M14.2 4.5 A1 1 0 0 1 15.4 2.7 A1 1 0 0 1 17.4 3.3 A0.8 0.8 0 0 1 17.3 4.5",
+            ),
+        ),
+        Layer(
+            -14.0f, 7.5f, 12.2f,
+            fills = listOf(
+                "M3.40 4.20 L4.77 3.10 L6.13 4.20 L7.50 3.10 L8.87 4.20 L10.23 3.10 L11.60 4.20 C10.7 8.1 10.7 16.3 11.6 20.2 L10.23 21.30 L8.87 20.20 L7.50 21.30 L6.13 20.20 L4.77 21.30 L3.40 20.20 C4.3 16.3 4.3 8.1 3.4 4.2 Z",
+            ),
+            strokes = listOf(
+                "M3.40 4.20 L4.77 3.10 L6.13 4.20 L7.50 3.10 L8.87 4.20 L10.23 3.10 L11.60 4.20 C10.7 8.1 10.7 16.3 11.6 20.2 L10.23 21.30 L8.87 20.20 L7.50 21.30 L6.13 20.20 L4.77 21.30 L3.40 20.20 C4.3 16.3 4.3 8.1 3.4 4.2 Z",
+                "M5.5 12.4 A2 1.45 0 1 0 9.5 12.4 A2 1.45 0 1 0 5.5 12.4 Z",
+                "M5.3 7.2 H9.7",
+            ),
+        ),
+        Layer(
+            -12.0f, 16.8f, 16.6f,
+            fills = listOf(
+                "M14.4 14.2 A2.4 2.1 0 1 0 19.2 14.2 A2.4 2.1 0 1 0 14.4 14.2 Z",
+                "M13.799999999999999 12.2 A0.9 0.9 0 1 0 15.6 12.2 A0.9 0.9 0 1 0 13.799999999999999 12.2 Z",
+                "M18.0 12.2 A0.9 0.9 0 1 0 19.799999999999997 12.2 A0.9 0.9 0 1 0 18.0 12.2 Z",
+                "M14.6 16 C12.8 16.4 12.6 18.4 14.1 18.6 C12.9 19.9 13.2 22.3 15.1 22.1 C15.9 22 16.3 21.5 16.8 21.5 C17.3 21.5 17.7 22 18.5 22.1 C20.4 22.3 20.7 19.9 19.5 18.6 C21 18.4 20.8 16.4 19 16 Z",
+            ),
+            strokes = listOf(
+                "M14.4 14.2 A2.4 2.1 0 1 0 19.2 14.2 A2.4 2.1 0 1 0 14.4 14.2 Z",
+                "M13.799999999999999 12.2 A0.9 0.9 0 1 0 15.6 12.2 A0.9 0.9 0 1 0 13.799999999999999 12.2 Z",
+                "M18.0 12.2 A0.9 0.9 0 1 0 19.799999999999997 12.2 A0.9 0.9 0 1 0 18.0 12.2 Z",
+                "M14.6 16 C12.8 16.4 12.6 18.4 14.1 18.6 C12.9 19.9 13.2 22.3 15.1 22.1 C15.9 22 16.3 21.5 16.8 21.5 C17.3 21.5 17.7 22 18.5 22.1 C20.4 22.3 20.7 19.9 19.5 18.6 C21 18.4 20.8 16.4 19 16",
+            ),
+        ),
+        ),
     )
 }

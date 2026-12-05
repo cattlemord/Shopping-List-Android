@@ -179,7 +179,7 @@ private fun SuggestionRow(s: Suggestion, onPick: () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AreaGlyph(s.area?.name, parseHexColor(s.area?.color) ?: palette.textMuted, 20.dp)
+        AreaGlyph(s.area?.name, parseHexColor(s.area?.color) ?: palette.textMuted, 20.dp, palette.tile)
         Spacer(Modifier.width(12.dp))
         Text(
             s.name,
