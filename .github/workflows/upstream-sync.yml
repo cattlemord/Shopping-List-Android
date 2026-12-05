@@ -39,7 +39,8 @@ env:
   FORK_BRANCH: dev
   MIRROR_BRANCH: upstream-dev
   APP_ID: dev.otherworld.shoppinglist.mein
-  REPO_URL: https://cattlemord.github.io/Shopping-List-Android/repo
+  # raw.githubusercontent serves the files straight; the F-Droid client failed on the Pages address.
+  REPO_URL: https://raw.githubusercontent.com/cattlemord/Shopping-List-Android/gh-pages/repo
 
 jobs:
   sync:

@@ -108,6 +108,9 @@ Hinweis ab.
 
 - **F-Droid / Droid-ify:** <https://cattlemord.github.io/Shopping-List-Android/> öffnen,
   QR-Code scannen oder „Verzeichnis hinzufügen“ tippen.
+  Von Hand: Adresse `https://raw.githubusercontent.com/cattlemord/Shopping-List-Android/gh-pages/repo`
+  mit dem Fingerabdruck von der Seite. (Die Pages-Adresse selbst taugt nicht als
+  Verzeichnis-Adresse: der F-Droid-Client bricht dort ab.)
 - **Obtainium:** App hinzufügen mit `https://github.com/cattlemord/shopping-list-android`.
 
 Die App heißt auf dem Handy wie das Original, hat aber die eigene ID
