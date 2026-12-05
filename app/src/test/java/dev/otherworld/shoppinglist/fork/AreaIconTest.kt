@@ -17,6 +17,9 @@ class AreaIconTest {
         assertEquals(AreaIcon.CANNED, AreaIcon.forName("Konserven"))
         assertEquals(AreaIcon.DRUGSTORE, AreaIcon.forName("Drogerie"))
         assertEquals(AreaIcon.DRINKS, AreaIcon.forName("Getränke"))
+        assertEquals(AreaIcon.SNACKS, AreaIcon.forName("Snacks"))
+        assertEquals(AreaIcon.SNACKS, AreaIcon.forName("Süßigkeiten"))
+        assertEquals(AreaIcon.SNACKS, AreaIcon.forName("Chips & Knabberzeug"))
     }
 
     @Test

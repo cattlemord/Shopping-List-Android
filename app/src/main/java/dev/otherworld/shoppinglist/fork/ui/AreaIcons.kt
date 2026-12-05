@@ -33,6 +33,7 @@ enum class AreaIcon(val id: String) {
     DRUGSTORE("drugstore"),
     DRINKS("drinks"),
     FROZEN("frozen"),
+    SNACKS("snacks"),
     ;
 
     val vector: ImageVector
@@ -44,6 +45,7 @@ enum class AreaIcon(val id: String) {
             DRUGSTORE -> Drugstore
             DRINKS -> Drinks
             FROZEN -> Frozen
+            SNACKS -> Snacks
         }
 
     companion object {
@@ -64,6 +66,7 @@ enum class AreaIcon(val id: String) {
                 has("back", "brot", "brotchen", "bakery", "bread") -> BAKERY
                 has("konserv", "vorrat", "nudel", "pasta", "trocken", "dose", "canned", "pantry", "tins") -> CANNED
                 has("drogerie", "hygiene", "kosmetik", "pflege", "bad", "putz", "haushalt", "drugstore", "toiletr", "household", "cleaning") -> DRUGSTORE
+                has("snack", "sußig", "sussig", "suß", "nasch", "knabber", "chips", "schoko", "sweets", "candy") -> SNACKS
                 has("getrank", "trinken", "wasser", "bier", "wein", "saft", "drink", "beverage") -> DRINKS
                 else -> null
             }
@@ -172,5 +175,22 @@ private val Frozen: ImageVector by lazy {
     outline(
         "fork.Frozen",
         "M12.00 21.00 L12.00 3.00 M4.21 16.50 L19.79 7.50 M4.21 7.50 L19.79 16.50 M12.00 6.42 L10.33 4.43 M12.00 6.42 L13.67 4.43 M7.17 9.21 L4.61 9.66 M7.17 9.21 L6.28 6.77 M7.17 14.79 L6.28 17.23 M7.17 14.79 L4.61 14.34 M12.00 17.58 L13.67 19.57 M12.00 17.58 L10.33 19.57 M16.83 14.79 L19.39 14.34 M16.83 14.79 L17.72 17.23 M16.83 9.21 L17.72 6.77 M16.83 9.21 L19.39 9.66",
+    )
+}
+
+/** A crisp packet, a popcorn tub and a gummy bear: snacks and sweets. */
+private val Snacks: ImageVector by lazy {
+    outline(
+        "fork.Snacks",
+        "M2.40 4.40 L3.70 3.30 L5.00 4.40 L6.30 3.30 L7.60 4.40 L8.90 3.30 L10.20 4.40 C9.4 8 9.4 16 10.2 19.8 L8.90 20.90 L7.60 19.80 L6.30 20.90 L5.00 19.80 L3.70 20.90 L2.40 19.80 C3.2 16 3.2 8 2.4 4.4 Z",
+        "M4.4 12 A1.9 1.4 0 1 0 8.2 12 A1.9 1.4 0 1 0 4.4 12 Z",
+        "M12.4 6.2 L13.4 9.8 H17.8 L18.8 6.2 Z",
+        "M14.6 6.2 L14.9 9.8 M16.6 6.2 L16.3 9.8",
+        "M12.4 6.2 A0.95 0.95 0 0 1 13.6 4.8 A1.05 1.05 0 0 1 15.4 4 A1.05 1.05 0 0 1 17.4 4.3 A0.95 0.95 0 0 1 18.8 6.2",
+        "M14.4 4.3 A1 1 0 0 1 15.6 2.5 A1 1 0 0 1 17.6 3.1 A0.8 0.8 0 0 1 17.5 4.3",
+        "M15.3 13.6 A2.3 2.0 0 1 0 19.900000000000002 13.6 A2.3 2.0 0 1 0 15.3 13.6 Z",
+        "M14.75 11.7 A0.85 0.85 0 1 0 16.45 11.7 A0.85 0.85 0 1 0 14.75 11.7 Z",
+        "M18.75 11.7 A0.85 0.85 0 1 0 20.450000000000003 11.7 A0.85 0.85 0 1 0 18.75 11.7 Z",
+        "M15.5 15.4 C13.8 15.8 13.6 17.7 15 17.9 C13.9 19.1 14.2 21.4 16 21.2 C16.8 21.1 17.1 20.6 17.6 20.6 C18.1 20.6 18.4 21.1 19.2 21.2 C21 21.4 21.3 19.1 20.2 17.9 C21.6 17.7 21.4 15.8 19.7 15.4",
     )
 }
