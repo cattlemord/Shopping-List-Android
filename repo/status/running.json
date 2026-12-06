@@ -1,0 +1,46 @@
+{
+  "/etc/issue.net": "Ubuntu 26.04.1 LTS",
+  "antiFeatures": {},
+  "apksigner": "/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner",
+  "archivePolicy0": [],
+  "commandLine": [
+    "/home/runner/work/_temp/fdroid-venv/bin/fdroid update",
+    "--pretty",
+    "--delete-unknown"
+  ],
+  "disabled": [],
+  "endTimestamp": 1796548394745,
+  "failedBuilds": {},
+  "fdroiddata": {
+    "commitId": "1d6fad3089283e5d80025bc6a248bb7f1f28f7c5",
+    "isDirty": true,
+    "modifiedFiles": [
+      "repo/einkaufsliste-0.12.0-mein.11.apk"
+    ],
+    "untrackedFiles": [
+      "repo/einkaufsliste-0.12.0-mein.13.apk"
+    ]
+  },
+  "jarsigner": "/usr/bin/jarsigner",
+  "keytool": "/usr/bin/keytool",
+  "needsUpdate": [
+    "dev.otherworld.shoppinglist.mein"
+  ],
+  "noPackages": [
+    "dev.otherworld.shoppinglist.mein"
+  ],
+  "noUpdateCheck": [
+    "dev.otherworld.shoppinglist.mein"
+  ],
+  "stages": {
+    "delete_disabled_builds": 1796548390554,
+    "index.make repo": 1796548391892,
+    "prepare_apps repo": 1796548391891,
+    "process_apks": 1796548390554,
+    "read_added_date_from_all_apks": 1796548391891,
+    "remove_apks": 1796548391891,
+    "scan_repo_files": 1796548391890
+  },
+  "startTimestamp": 1796548390000,
+  "subcommand": "update"
+}
