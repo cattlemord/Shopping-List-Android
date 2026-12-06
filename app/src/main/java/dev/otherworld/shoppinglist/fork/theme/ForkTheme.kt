@@ -1,5 +1,9 @@
 package dev.otherworld.shoppinglist.fork.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -14,6 +18,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -132,6 +137,7 @@ fun ForkTheme(
     // Keeps the fork's data in step with the account and the lists (see ForkHousekeeping).
     val fork = rememberFork()
     LaunchedEffect(fork) { fork.housekeeping().start() }
+    FinishOnLastBack()
     ShoppingListTheme(brandColor = brandColor, dark = dark) {
         val p = if (dark) ForkPalette.Dark else ForkPalette.Light
         val scheme = MaterialTheme.colorScheme.copy(
@@ -156,6 +162,24 @@ fun ForkTheme(
             CompositionLocalProvider(LocalForkPalette provides p, content = content)
         }
     }
+}
+
+/**
+ * Back on the first screen closes the app for real. Since Android 12 it would only go to the
+ * background and come back on the lists screen, so the start list (Settings, "Open on start")
+ * would not open again. Registered here, around everything, so any screen, sheet or dialog
+ * that handles Back itself comes first; this one only gets the Back that would leave the app.
+ */
+@Composable
+private fun FinishOnLastBack() {
+    val context = LocalContext.current
+    BackHandler { context.findActivity()?.finish() }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** A calm, flat page instead of the original gradient, so the list colours stand out. */
