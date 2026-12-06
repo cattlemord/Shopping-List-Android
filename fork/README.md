@@ -34,7 +34,8 @@ für das Original aufbereiten.
 1. holt `dev` des Originals, legt eine Kopie in `upstream-dev` ab und führt es in unseren `dev` zusammen
 2. bei einem Konflikt: Abbruch und ein Issue mit dem Label `upstream-konflikt`
 3. hat sich seit dem letzten Release nichts geändert: Ende
-4. sonst Tests, Release-Build, Signatur mit unserem Schlüssel
+4. sonst Tests und Release-Build **ohne** Schlüssel (Teil „build“, nur Leserechte); danach
+   signiert der Teil „publish“ die fertige APK mit apksigner, ohne Code des Originals auszuführen
 5. GitHub-Release (für Obtainium) und F-Droid-Verzeichnis unter
    <https://cattlemord.github.io/Shopping-List-Android/>
 
@@ -113,5 +114,11 @@ Hinweis ab.
   Verzeichnis-Adresse: der F-Droid-Client bricht dort ab.)
 - **Obtainium:** App hinzufügen mit `https://github.com/cattlemord/shopping-list-android`.
 
-Die App heißt auf dem Handy wie das Original, hat aber die eigene ID
+Die App heißt auf dem Handy „Einkaufsliste (Familie)“, hat die eigene ID
 `dev.otherworld.shoppinglist.mein` und läuft daneben.
+
+## Daten der Fork-Funktionen
+
+Kaufverlauf (`fork.db`), Listenfarben und Piktogramm-Auswahl (`fork_prefs`) bleiben auf dem
+Handy: Sie gehen nicht in die Android-Datensicherung und werden beim Abmelden oder beim
+Wechsel auf ein anderes Konto gelöscht.

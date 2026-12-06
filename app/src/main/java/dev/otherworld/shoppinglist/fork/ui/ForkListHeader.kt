@@ -62,6 +62,7 @@ import dev.otherworld.shoppinglist.R
 import dev.otherworld.shoppinglist.fork.rememberFork
 import dev.otherworld.shoppinglist.fork.theme.ListPalette
 import dev.otherworld.shoppinglist.fork.theme.LocalForkListId
+import dev.otherworld.shoppinglist.fork.theme.LocalForkListTitle
 import dev.otherworld.shoppinglist.fork.theme.LocalListColor
 import dev.otherworld.shoppinglist.ui.theme.LocalDarkTheme
 
@@ -178,7 +179,7 @@ private fun ListColorDialog(onDismiss: () -> Unit) {
     val listId = LocalForkListId.current
     val prefs = rememberFork().forkPrefs()
     val picked by prefs.listColor(listId).collectAsState()
-    val current = ListPalette.indexFor(listId, picked)
+    val current = ListPalette.indexFor(listId, LocalForkListTitle.current, picked)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.fork_list_color)) },
@@ -186,6 +187,7 @@ private fun ListColorDialog(onDismiss: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ListPalette.colors.forEachIndexed { index, c ->
                     val selected = index == current
+                    val colorName = stringResource(ListPalette.names[index])
                     Box(
                         Modifier
                             .size(48.dp)
@@ -194,7 +196,7 @@ private fun ListColorDialog(onDismiss: () -> Unit) {
                             .clickable(role = Role.RadioButton) { prefs.setListColor(listId, index); onDismiss() }
                             .semantics {
                                 this.selected = selected
-                                contentDescription = "${index + 1}"
+                                contentDescription = colorName
                             },
                         contentAlignment = Alignment.Center,
                     ) {

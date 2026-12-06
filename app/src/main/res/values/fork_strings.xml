@@ -21,4 +21,12 @@
     <string name="fork_hide_checked">Hide ticked items</string>
     <string name="fork_hide_checked_hint">Ticked items leave the list; a button at the bottom shows them again.</string>
     <string name="fork_area_icon_pick">Choose pictogram</string>
+    <string name="fork_color_petrol">Petrol</string>
+    <string name="fork_color_blue">Blue</string>
+    <string name="fork_color_violet">Violet</string>
+    <string name="fork_color_grape">Grape</string>
+    <string name="fork_color_raspberry">Raspberry</string>
+    <string name="fork_color_orange">Orange</string>
+    <string name="fork_color_green">Green</string>
+    <string name="fork_color_brown">Brown</string>
 </resources>

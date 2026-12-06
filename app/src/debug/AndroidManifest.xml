@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: backup rules that leave out the fork's own data (purchase history, list colours).
+     A build-type overlay, merged into the original manifest without changing it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:dataExtractionRules="@xml/fork_data_extraction_rules"
+        android:fullBackupContent="@xml/fork_backup_rules"
+        tools:replace="android:dataExtractionRules,android:fullBackupContent" />
+</manifest>

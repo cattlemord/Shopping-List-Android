@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: its own name on the phone, so it isn't mistaken for the store version beside it.
+     A build-type overlay, so the original's strings.xml stays untouched. -->
+<resources>
+    <string name="app_name" translatable="false">Einkaufsliste (Familie)</string>
+</resources>

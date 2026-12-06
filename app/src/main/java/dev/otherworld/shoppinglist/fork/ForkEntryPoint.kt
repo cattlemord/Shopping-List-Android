@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dev.otherworld.shoppinglist.data.repo.ItemRepository
+import dev.otherworld.shoppinglist.data.repo.ListRepository
 import dev.otherworld.shoppinglist.data.repo.PendingChanges
 import dev.otherworld.shoppinglist.fork.suggest.PurchaseHistory
 
@@ -24,6 +25,8 @@ interface ForkEntryPoint {
     fun itemRepository(): ItemRepository
     fun pendingChanges(): PendingChanges
     fun checkUndo(): CheckUndo
+    fun housekeeping(): ForkHousekeeping
+    fun listRepository(): ListRepository
 }
 
 fun forkEntryPoint(context: Context): ForkEntryPoint =

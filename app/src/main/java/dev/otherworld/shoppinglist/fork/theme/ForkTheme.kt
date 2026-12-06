@@ -11,6 +11,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.otherworld.shoppinglist.R
+import dev.otherworld.shoppinglist.fork.rememberFork
 import dev.otherworld.shoppinglist.ui.theme.ShoppingListTheme
 
 /*
@@ -127,6 +129,9 @@ fun ForkTheme(
     dark: Boolean,
     content: @Composable () -> Unit,
 ) {
+    // Keeps the fork's data in step with the account and the lists (see ForkHousekeeping).
+    val fork = rememberFork()
+    LaunchedEffect(fork) { fork.housekeeping().start() }
     ShoppingListTheme(brandColor = brandColor, dark = dark) {
         val p = if (dark) ForkPalette.Dark else ForkPalette.Light
         val scheme = MaterialTheme.colorScheme.copy(

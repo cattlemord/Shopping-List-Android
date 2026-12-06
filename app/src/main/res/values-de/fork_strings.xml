@@ -20,4 +20,12 @@
     <string name="fork_hide_checked">Erledigte ausblenden</string>
     <string name="fork_hide_checked_hint">Abgehakte Einträge verschwinden aus der Liste; ein Knopf unten zeigt sie wieder an.</string>
     <string name="fork_area_icon_pick">Piktogramm wählen</string>
+    <string name="fork_color_petrol">Petrol</string>
+    <string name="fork_color_blue">Blau</string>
+    <string name="fork_color_violet">Violett</string>
+    <string name="fork_color_grape">Traube</string>
+    <string name="fork_color_raspberry">Himbeere</string>
+    <string name="fork_color_orange">Orange</string>
+    <string name="fork_color_green">Grün</string>
+    <string name="fork_color_brown">Braun</string>
 </resources>

@@ -70,7 +70,7 @@ internal fun ForkSectionHeader(
             .heightIn(min = 44.dp)
             .combinedClickable(
                 enabled = onToggle != null || iconEditable,
-                onClickLabel = stringResource(if (collapsed) expandLabel else collapseLabel),
+                onClickLabel = if (onToggle != null) stringResource(if (collapsed) expandLabel else collapseLabel) else null,
                 onLongClickLabel = if (iconEditable) pickLabel else null,
                 onLongClick = if (iconEditable) ({ pickIcon = true }) else null,
                 onClick = { onToggle?.invoke() },

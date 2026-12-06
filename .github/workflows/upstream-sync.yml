@@ -29,9 +29,8 @@ on:
 
 concurrency: upstream-sync
 
-permissions:
-  contents: write
-  issues: write
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 env:
   UPSTREAM_URL: https://github.com/otherworld-dev/Shopping-List-Android.git
@@ -45,6 +44,9 @@ env:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     timeout-minutes: 10
     outputs:
       release: ${{ steps.decide.outputs.release }}
@@ -140,16 +142,21 @@ jobs:
             echo "release=false" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  build:
+    # Builds the original's latest code merged with ours. It runs that code (Gradle), so it gets
+    # no secrets and only read access: the signing key never shares a machine with it.
     needs: sync
     if: needs.sync.outputs.release == 'true' && !inputs.fdroid_only
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+    outputs:
+      version_name: ${{ steps.version.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.sync.outputs.sha }}
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -160,6 +167,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
 
       - name: Version for this build
+        id: version
         # Only in this build, never committed: the original's version plus a rising build number,
         # so Android, Obtainium and F-Droid all see every build as newer than the last.
         run: |
@@ -168,15 +176,55 @@ jobs:
           fork_code=$(( code * 100000 + GITHUB_RUN_NUMBER ))
           fork_name="$name-mein.$GITHUB_RUN_NUMBER"
           sed -i "s/^\( *versionCode = \)[0-9]*/\1$fork_code/; s/^\( *versionName = \)\".*\"/\1\"$fork_name\"/" app/build.gradle.kts
-          echo "VERSION_NAME=$fork_name" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$fork_code" >> "$GITHUB_ENV"
+          echo "name=$fork_name" >> "$GITHUB_OUTPUT"
           echo "Building $fork_name ($fork_code)"
 
-      - name: Restore the APK signing key
+      - name: Test and build (unsigned)
+        run: |
+          set -o pipefail
+          rm -f keystore.properties
+          if ! ./gradlew :app:testDebugUnitTest :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+            # Shown as annotations on the run, so the reason is readable without the full log.
+            grep -E '^e: |What went wrong|^> |FAILED' "$RUNNER_TEMP/gradle.log" | head -20 | sed 's/^/::error::/'
+            exit 1
+          fi
+          ls -1 app/build/outputs/apk/release/
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    # Signs the built APK and publishes it. Runs none of the built code: only Android's own
+    # apksigner and zipalign touch the APK, with the key.
+    needs: [sync, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION_NAME: ${{ needs.build.outputs.version_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: unsigned-apk
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Sign the APK
         env:
           APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
           APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
         run: |
+          trap 'rm -f "$RUNNER_TEMP/apk.p12"' EXIT
           if [ -z "$APK_KEYSTORE_BASE64" ] || [ -z "$APK_KEYSTORE_PASSWORD" ]; then
             echo "::error::Secrets APK_KEYSTORE_BASE64 and APK_KEYSTORE_PASSWORD are missing."
             exit 1
@@ -186,43 +234,18 @@ jobs:
             echo "::error::APK_KEYSTORE_PASSWORD does not open APK_KEYSTORE_BASE64, or it has no key 'mein'. Set the password again."
             exit 1
           fi
-          {
-            echo "storeFile=$RUNNER_TEMP/apk.p12"
-            echo "storePassword=$APK_KEYSTORE_PASSWORD"
-            echo "keyAlias=mein"
-            echo "keyPassword=$APK_KEYSTORE_PASSWORD"
-          } > keystore.properties
-
-      - name: Test and build
-        run: |
-          set -o pipefail
-          if ! ./gradlew :app:testDebugUnitTest :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
-            # Shown as annotations on the run, so the reason is readable without the full log.
-            grep -E '^e: |What went wrong|^> |Keystore|keystore|password|FAILED' "$RUNNER_TEMP/gradle.log" \
-              | grep -v -i 'storePassword=' | head -20 | sed 's/^/::error::/'
-            exit 1
-          fi
-
-      - name: Check the signature
-        run: |
-          ls -1 app/build/outputs/apk/release/
-          apk=app/build/outputs/apk/release/app-release.apk
-          if [ ! -f "$apk" ]; then
-            echo "::error::No signed app-release.apk was built: $(ls app/build/outputs/apk/release/ | tr '\n' ' ')"
-            exit 1
-          fi
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          if ! "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"; then
-            echo "::error::apksigner could not verify the APK."
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          mkdir -p out
+          apk="out/einkaufsliste-$VERSION_NAME.apk"
+          "${tools}zipalign" -p -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "${tools}apksigner" sign --ks "$RUNNER_TEMP/apk.p12" --ks-type PKCS12 --ks-key-alias mein \
+            --ks-pass env:APK_KEYSTORE_PASSWORD --key-pass env:APK_KEYSTORE_PASSWORD \
+            --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          if ! "${tools}apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"; then
+            echo "::error::apksigner could not verify the signed APK."
             exit 1
           fi
           grep -E "Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/certs.txt" | sed 's/^/::notice::/'
-          mkdir -p out
-          cp "$apk" "out/einkaufsliste-$VERSION_NAME.apk"
-
-      - name: Remove the APK signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/apk.p12" keystore.properties
 
       - name: GitHub release
         env:
@@ -245,18 +268,13 @@ jobs:
               exit 1
             }
 
-      - name: Keep the APK for the F-Droid job
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: apk
-          path: out/*.apk
-          retention-days: 3
-
   fdroid:
-    needs: [sync, release]
+    needs: [sync, publish]
     # After a new release, or on its own from the latest release.
-    if: always() && (needs.release.result == 'success' || (inputs.fdroid_only && needs.sync.result == 'success'))
+    if: always() && (needs.publish.result == 'success' || (inputs.fdroid_only && needs.sync.result == 'success'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -290,7 +308,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q qrencode
           python3 -m venv "$RUNNER_TEMP/fdroid-venv"
-          "$RUNNER_TEMP/fdroid-venv/bin/pip" install -q fdroidserver==2.4.6
+          # Every package pinned with its hash: a changed or swapped package fails the install.
+          "$RUNNER_TEMP/fdroid-venv/bin/pip" install -q --require-hashes -r src/fork/fdroid/requirements.txt
           echo "$RUNNER_TEMP/fdroid-venv/bin" >> "$GITHUB_PATH"
 
       - name: Update the F-Droid index

@@ -74,7 +74,37 @@ class ForkPrefs @Inject constructor(
             MutableStateFlow(if (prefs.contains(colorKey(listId))) prefs.getInt(colorKey(listId), 0) else null)
         }
 
-    private fun colorKey(listId: Long) = "list_color.$listId"
+    private fun colorKey(listId: Long) = "$COLOR_PREFIX$listId"
+
+    /** List ids that have a picked colour, for following a list to its server id. */
+    @Synchronized
+    fun listsWithColor(): Set<Long> =
+        prefs.all.keys.mapNotNull { it.removePrefix(COLOR_PREFIX).takeIf { _ -> it.startsWith(COLOR_PREFIX) }?.toLongOrNull() }.toSet()
+
+    /** Moves a picked colour from a list's temporary (offline) id to its server id. */
+    @Synchronized
+    fun moveListColor(oldId: Long, newId: Long) {
+        val picked = listColor(oldId).value ?: return
+        setListColor(newId, picked)
+        setListColor(oldId, null)
+    }
+
+    /** A fingerprint of the signed-in account (no name or password stored), null for none. */
+    var accountFingerprint: String?
+        get() = prefs.getString(KEY_ACCOUNT, null)
+        set(value) {
+            prefs.edit().apply { if (value == null) remove(KEY_ACCOUNT) else putString(KEY_ACCOUNT, value) }.apply()
+        }
+
+    /** Forgets everything tied to an account: list colours and pictogram choices. */
+    @Synchronized
+    fun clearAccountData() {
+        prefs.edit().apply {
+            prefs.all.keys.filter { it.startsWith(COLOR_PREFIX) || it.startsWith(AREA_ICON_PREFIX) }.forEach { remove(it) }
+        }.apply()
+        colorFlows.values.forEach { it.value = null }
+        _areaIcons.value = emptyMap()
+    }
 
     companion object {
         /** Hiding ticked items inverts the meaning of the stored "checked" key: present = shown. */
@@ -87,5 +117,7 @@ class ForkPrefs @Inject constructor(
         private const val PREFS_NAME = "fork_prefs"
         private const val KEY_HIDE_CHECKED = "hide_checked"
         private const val AREA_ICON_PREFIX = "area_icon."
+        private const val COLOR_PREFIX = "list_color."
+        private const val KEY_ACCOUNT = "account_fingerprint"
     }
 }
